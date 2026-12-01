@@ -502,7 +502,7 @@
 })();
 
 /* project-links:start (generated, see https://github.com/NathanNeurotic/NathanNeurotic/tree/main/project-links) */
-/* Small bar at the top of every page: links to the six project sites and a
+/* Small bar at the top of every page: links to the project sites and a
    language picker that reopens THIS page through Google Translate. */
 (function () {
   if (window.__nnLangbar) return;
@@ -510,7 +510,8 @@
   var SITES = [
     ["RiptOPL", "RiptOPL"], ["Launchstation", "Launchstation"],
     ["PS2-Servers", "PS2-Servers"], ["launcHER", "launcHER"],
-    ["Simple-Media-System", "Simple-Media-System"], ["POPSLoader", "POPSLoader"]
+    ["Simple-Media-System", "Simple-Media-System"], ["POPSLoader", "POPSLoader"],
+    ["PlayStation 2 Software Plaza", "PS2SP"]
   ];
   var LANGS = [
     ["en", "English"], ["es", "Español"], ["pt", "Português (Brasil)"],
