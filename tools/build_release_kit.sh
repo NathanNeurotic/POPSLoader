@@ -6,11 +6,13 @@ set -eu
 # dfa28822 = Open-PS2-Loader #1241: ships the current i.LINK driver (usbhdfsd.irx.ilink,
 # 27,769 B); the previous pin (ebb62e1d) shipped the older 21,609 B build.
 RIPTOPL_SHA=dfa28822d324ae23b653a2a7585815eaac0cb671
-RIPTOPL_EMBER_SHA=2b7f8eaada253d23bf9c286c53d24a436d20f144
+RIPTOPL_EMBER_SHA=29bd6c6cec3832e76b1cee6e0ae004f2e9c96293
 git clone --quiet --filter=blob:none --no-checkout \
   https://github.com/NathanNeurotic/Open-PS2-Loader.git /tmp/riptopl-kit
 git -C /tmp/riptopl-kit checkout --quiet "$RIPTOPL_SHA" -- POPS Example/APP_RIPTOPL-OFFICIALROLLING-VERSION.ZIP/POPS .github/scripts/verify_psu_with_psumanager.cpp third_party/PSUManager/src/core
-git -C /tmp/riptopl-kit checkout --quiet "$RIPTOPL_EMBER_SHA" -- EMBER
+git clone --quiet --filter=blob:none --single-branch --branch rebuild/main --no-checkout \
+  https://github.com/NathanNeurotic/RiptOPL.git /tmp/riptopl-ember
+git -C /tmp/riptopl-ember checkout --quiet "$RIPTOPL_EMBER_SHA" -- ship/EMBER
 rm -rf dist_root POPSLOADER.zip PS1_POPSLOADER.psu
 mkdir -p dist_root/APPS/PS1_POPSLOADER dist_root/POPS dist_root/EMBER/games/ExampleGame
 test -s bin/POPSLOADER.ELF
@@ -22,7 +24,7 @@ for f in POPSTARTER.ELF icon.sys list.icn copy.icn del.icn title.cfg APPINFO.PBT
 done
 cp third_party/mbedtls/LICENSE dist_root/LICENSE-MBEDTLS.txt
 cp -a /tmp/riptopl-kit/POPS/. dist_root/POPS/
-cp -a /tmp/riptopl-kit/EMBER/. dist_root/EMBER/
+cp -a /tmp/riptopl-ember/ship/EMBER/. dist_root/EMBER/
 for f in CHEATS.TXT IGR_BG.TM2 IGR_NO.TM2 IGR_YES.TM2 POPSTARTER.KELF TROJAN_7.BIN; do
   test -s "/tmp/riptopl-kit/Example/APP_RIPTOPL-OFFICIALROLLING-VERSION.ZIP/POPS/$f"
   cp "/tmp/riptopl-kit/Example/APP_RIPTOPL-OFFICIALROLLING-VERSION.ZIP/POPS/$f" "dist_root/POPS/$f"
@@ -31,8 +33,8 @@ done
 # Only the deliberately added ExampleGame placeholder may differ from source.
 python3 - <<'PY'
 from pathlib import Path
-for part in ('POPS', 'EMBER'):
-    original = Path('/tmp/riptopl-kit') / part
+for part, source in (('POPS', '/tmp/riptopl-kit/POPS'), ('EMBER', '/tmp/riptopl-ember/ship/EMBER')):
+    original = Path(source)
     package = Path('dist_root') / part
     files = [p for p in original.rglob('*') if p.is_file()]
     if not files:

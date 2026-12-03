@@ -25,6 +25,8 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       EMBER_REPO: Gageformer/Ember
+      EMBER_ASSET_AFTER: "2026-12-03T03:58:23Z" # Exit Test 2 bundle
+      RIPTOPL_REPO: NathanNeurotic/RiptOPL
     steps:
       - name: Checkout POPSLoader dev
         uses: actions/checkout@v5
@@ -49,6 +51,12 @@ jobs:
           url=$(jq -r .html_url <<< "$release")
           digest=$(jq -r '[.assets[] | select(.name == "ember.elf")][0].digest // empty' <<< "$release")
           updated=$(jq -r '[.assets[] | select(.name == "ember.elf")][0].updated_at // empty' <<< "$release")
+          uploaded=$(jq -r '[.assets[] | select(.name == "ember.elf")][0].created_at // empty' <<< "$release")
+          if ! jq -en --arg uploaded "$uploaded" --arg cutoff "$EMBER_ASSET_AFTER" \
+            '($uploaded | fromdateiso8601? // 0) > ($cutoff | fromdateiso8601)' >/dev/null; then
+            echo "Keeping Exit Test 2. The official ember.elf must be uploaded after $EMBER_ASSET_AFTER."
+            exit 0
+          fi
           if [[ ! "$digest" =~ ^sha256:[0-9a-fA-F]{64}$ ]]; then
             echo "::error::Latest Ember release has no valid asset SHA-256. Not updating."
             exit 1
@@ -57,19 +65,19 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ember-watch"
           root="$RUNNER_TEMP/ember-watch/riptopl"
           git clone --quiet --filter=blob:none --single-branch --branch rebuild/main --no-checkout \
-            https://github.com/NathanNeurotic/Open-PS2-Loader.git "$root"
+            "https://github.com/$RIPTOPL_REPO.git" "$root"
           upstream_commit=$(git -C "$root" rev-parse HEAD)
-          git -C "$root" checkout --quiet "$upstream_commit" -- EMBER
-          test -s "$root/EMBER/ember.elf"
-          test -s "$root/EMBER/LICENSE.txt"
-          test ! -e "$root/EMBER/LICENSE-BETA.txt"
-          test -s "$root/EMBER/Ember Official Webpage.url"
-          actual=$(sha256sum "$root/EMBER/ember.elf" | cut -d' ' -f1)
+          git -C "$root" checkout --quiet "$upstream_commit" -- ship/EMBER
+          test -s "$root/ship/EMBER/ember.elf"
+          test -s "$root/ship/EMBER/LICENSE.txt"
+          test ! -e "$root/ship/EMBER/LICENSE-BETA.txt"
+          test -s "$root/ship/EMBER/Ember Official Webpage.url"
+          actual=$(sha256sum "$root/ship/EMBER/ember.elf" | cut -d' ' -f1)
           if [ "$actual" != "$expected" ]; then
-            echo "::error::RiptOPL's current EMBER/ember.elf ($actual) does not match $tag ($expected). Wait for RiptOPL's verified update; refusing mixed binaries."
+            echo "::error::RiptOPL's current ship/EMBER/ember.elf ($actual) does not match $tag ($expected). Wait for RiptOPL's verified update; refusing mixed binaries."
             exit 1
           fi
-          python3 - "$root/EMBER/ember.elf" <<'PY'
+          python3 - "$root/ship/EMBER/ember.elf" <<'PY'
           import pathlib, struct, sys
           core = pathlib.Path(sys.argv[1]).read_bytes()
           if not (65536 <= len(core) <= 16 * 1024 * 1024):
@@ -81,13 +89,12 @@ jobs:
           pinned=$(sed -n 's/^RIPTOPL_EMBER_SHA=//p' tools/build_release_kit.sh)
           [[ "$pinned" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Invalid current Ember pin"; exit 1; }
           # Fetch old history if needed; absent pins must NEVER be silently updated.
-          if ! git -C "$root" cat-file -e "$pinned:EMBER/ember.elf" 2>/dev/null; then
+          if ! git -C "$root" cat-file -e "$pinned:ship/EMBER/ember.elf" 2>/dev/null; then
             git -C "$root" fetch --quiet origin "$pinned"
           fi
-          old_digest=$(git -C "$root" show "$pinned:EMBER/ember.elf" | sha256sum | cut -d' ' -f1)
-          # Pins before Ember 0.8 carry LICENSE-BETA.txt; 0.8 renamed it LICENSE.txt.
-          old_license=$( (git -C "$root" show "$pinned:EMBER/LICENSE.txt" 2>/dev/null || git -C "$root" show "$pinned:EMBER/LICENSE-BETA.txt") | sha256sum | cut -d' ' -f1)
-          new_license=$(sha256sum "$root/EMBER/LICENSE.txt" | cut -d' ' -f1)
+          old_digest=$(git -C "$root" show "$pinned:ship/EMBER/ember.elf" | sha256sum | cut -d' ' -f1)
+          old_license=$(git -C "$root" show "$pinned:ship/EMBER/LICENSE.txt" | sha256sum | cut -d' ' -f1)
+          new_license=$(sha256sum "$root/ship/EMBER/LICENSE.txt" | cut -d' ' -f1)
           {
             echo "## Ember watch"
             echo "Latest release: [$tag]($url)"
