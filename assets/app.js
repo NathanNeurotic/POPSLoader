@@ -508,7 +508,7 @@
   if (window.__nnLangbar) return;
   window.__nnLangbar = true;
   var SITES = [
-    ["RiptOPL", "RiptOPL"], ["Launchstation", "Launchstation"],
+    ["RiptOPL", "RiptOPL"],
     ["PS2-Servers", "PS2-Servers"], ["launcHER", "launcHER"],
     ["Simple-Media-System", "Simple-Media-System"], ["POPSLoader", "POPSLoader"],
     ["PlayStation 2 Software Plaza", "PS2SP"]
