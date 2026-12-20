@@ -1,17 +1,26 @@
 #!/bin/sh
 set -eu
 # Pin the reference install assets so POPS and EMBER cannot change
-# unexpectedly when upstream updates. POPS is pinned separately from Ember.
-# Ember Watch verifies Gageformer's release digest and updates the Ember pin.
+# unexpectedly when their source repositories update. POPS is pinned separately.
+# Ember is sourced only from RiptOPL's verified ship/EMBER tree; Ember Watch
+# advances this exact source commit when that tree changes.
 # dfa28822 = Open-PS2-Loader #1241: ships the current i.LINK driver (usbhdfsd.irx.ilink,
 # 27,769 B); the previous pin (ebb62e1d) shipped the older 21,609 B build.
 RIPTOPL_SHA=dfa28822d324ae23b653a2a7585815eaac0cb671
+RIPTOPL_EMBER_REPO=NathanNeurotic/RiptOPL
 RIPTOPL_EMBER_SHA=29bd6c6cec3832e76b1cee6e0ae004f2e9c96293
 git clone --quiet --filter=blob:none --no-checkout \
   https://github.com/NathanNeurotic/Open-PS2-Loader.git /tmp/riptopl-kit
 git -C /tmp/riptopl-kit checkout --quiet "$RIPTOPL_SHA" -- POPS Example/APP_RIPTOPL-OFFICIALROLLING-VERSION.ZIP/POPS .github/scripts/verify_psu_with_psumanager.cpp third_party/PSUManager/src/core
 git clone --quiet --filter=blob:none --single-branch --branch rebuild/main --no-checkout \
-  https://github.com/NathanNeurotic/RiptOPL.git /tmp/riptopl-ember
+  "https://github.com/$RIPTOPL_EMBER_REPO.git" /tmp/riptopl-ember
+RIPTOPL_EMBER_CURRENT_SHA=$(git -C /tmp/riptopl-ember rev-parse HEAD)
+RIPTOPL_EMBER_CURRENT_TREE=$(git -C /tmp/riptopl-ember rev-parse "$RIPTOPL_EMBER_CURRENT_SHA:ship/EMBER")
+RIPTOPL_EMBER_PINNED_TREE=$(git -C /tmp/riptopl-ember rev-parse "$RIPTOPL_EMBER_SHA:ship/EMBER")
+if [ "$RIPTOPL_EMBER_CURRENT_TREE" != "$RIPTOPL_EMBER_PINNED_TREE" ]; then
+  echo "Pinned Ember tree is stale relative to RiptOPL rebuild/main; run Ember Watch before building." >&2
+  exit 1
+fi
 git -C /tmp/riptopl-ember checkout --quiet "$RIPTOPL_EMBER_SHA" -- ship/EMBER
 rm -rf dist_root POPSLOADER.zip PS1_POPSLOADER.psu
 mkdir -p dist_root/APPS/PS1_POPSLOADER dist_root/POPS dist_root/EMBER/games/ExampleGame
