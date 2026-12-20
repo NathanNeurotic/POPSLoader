@@ -13,7 +13,7 @@ The standalone `PS1_POPSLOADER.psu` is a PS2 memory-card save with save-director
 
 `EMBER/games/ExampleGame/ExampleGame.cue` and `ExampleGame.bin` illustrate the expected filenames. **ExampleGame.bin is intentionally empty and not playable.** Remove the example or replace it with your own legal disc image; do not mistake it for test media. Add your own BIOS and games separately. The [Ember](https://github.com/Gageformer/Ember) core is redistributed **unmodified** with `EMBER/LICENSE.txt` and its official-project link, under [Gageformer](https://github.com/Gageformer)'s beta distribution conditions; no console BIOS is supplied.
 
-The [Ember Watch](../.github/workflows/ember-watch.yml) compares the official `ember.elf` SHA-256 with RiptOPL's current verified copy (including same-tag hotfixes). After merging into the repository's default branch, its weekly schedule can advance **only the Ember source pin on `dev`**, leaving the tested POPS pin fixed and dispatching a rolling build when needed. A missing digest, unverified RiptOPL copy, invalid MIPS ELF or missing licence stops the update.
+The [Ember Watch](../.github/workflows/ember-watch.yml) follows RiptOPL's verified `ship/EMBER/` tree on `rebuild/main`; RiptOPL is responsible for syncing that bundle with Gageformer's upstream project. POPSLoader advances only its pinned RiptOPL commit on `dev` when the Ember tree changes, leaving the tested POPS pin fixed and dispatching a rolling build. The watcher validates the MIPS ELF, required licence and source tree; it does not independently query or reject Gageformer's latest release. The build and official-release gates both refuse to proceed if the pinned Ember tree no longer matches RiptOPL's current `rebuild/main` tree.
 
 ## Device roots and library
 
@@ -49,7 +49,7 @@ screen.
     Ember Folder_COV.png     # Ember art by FOLDER name
     Ember Folder_ICO.png
   EMBER/
-    ember.elf               # bundled unmodified Gageformer Ember beta core; licence included
+    ember.elf               # unmodified Ember core from the pinned RiptOPL ship/EMBER tree; licence included
     bios.bin                # user-owned 512 KiB PlayStation BIOS
     settings.txt            # optional native global settings
     games/
