@@ -67,8 +67,7 @@ jobs:
           RIPTOPL_EMBER_CURRENT_TREE="$(git -C "$RIPTOPL_EMBER_REPO_DIR" rev-parse "$RIPTOPL_EMBER_CURRENT_SHA:ship/EMBER")"
           RIPTOPL_EMBER_PINNED_TREE="$(git -C "$RIPTOPL_EMBER_REPO_DIR" rev-parse "$RIPTOPL_EMBER_SHA:ship/EMBER")"
           if [ "$RIPTOPL_EMBER_CURRENT_TREE" != "$RIPTOPL_EMBER_PINNED_TREE" ]; then
-            echo "Pinned Ember tree is stale relative to current RiptOPL rebuild/main; update the source pin before publishing." >&2
-            exit 1
+            echo "::warning::RiptOPL Ember has advanced; publishing the exact CI-tested pin. Promote the updated dev pin for the next version."
           fi
           git -C "$RIPTOPL_EMBER_REPO_DIR" checkout --quiet "$RIPTOPL_EMBER_SHA" -- ship/EMBER
           test -s "$RIPTOPL_EMBER_DIR/ember.elf"
