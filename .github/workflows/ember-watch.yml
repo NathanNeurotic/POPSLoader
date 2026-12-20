@@ -28,10 +28,14 @@ jobs:
       RIPTOPL_BRANCH: rebuild/main
     steps:
       - name: Checkout POPSLoader dev
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: dev
           fetch-depth: 0
+          persist-credentials: false
+
+      - name: Configure authenticated Git for the dev pin update
+        run: gh auth setup-git
 
       - name: Compare pinned Ember tree with RiptOPL
         id: compare
@@ -85,7 +89,9 @@ jobs:
           {
             echo "## Ember watch"
             echo "RiptOPL source: [$upstream_commit]($source_url)"
+            echo "Pinned Ember SHA-256: $old_digest"
             echo "Current Ember SHA-256: $new_digest"
+            echo "Pinned licence SHA-256: $old_license"
             echo "Current licence SHA-256: $new_license"
             echo "Pinned Ember tree: $old_tree"
             echo "Current Ember tree: $new_tree"
@@ -96,11 +102,13 @@ jobs:
             exit 0
           fi
 
-          echo "changed=yes" >> "$GITHUB_OUTPUT"
-          echo "commit=$upstream_commit" >> "$GITHUB_OUTPUT"
-          echo "digest=$new_digest" >> "$GITHUB_OUTPUT"
-          echo "license_digest=$new_license" >> "$GITHUB_OUTPUT"
-          echo "source_url=$source_url" >> "$GITHUB_OUTPUT"
+          {
+            echo "changed=yes"
+            echo "commit=$upstream_commit"
+            echo "digest=$new_digest"
+            echo "license_digest=$new_license"
+            echo "source_url=$source_url"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Update verified Ember source pin on dev
         if: steps.compare.outputs.changed == 'yes'
@@ -144,12 +152,30 @@ jobs:
           tag_commit="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/rolling-release" \
             --jq .object.sha 2>/dev/null || true)"
           if [ -n "$tag_commit" ] && git merge-base --is-ancestor "$pin_commit" "$tag_commit" 2>/dev/null; then
-            echo "Rolling already contains pinned RiptOPL Ember source $pin_commit."
-            exit 0
+            # Tag movement alone is not proof that uploads and visibility succeeded.
+            published_run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow rolling-release.yml \
+              --branch dev --commit "$tag_commit" --limit 20 --json databaseId,event \
+              --jq '[.[] | select(.event == "push" or .event == "workflow_dispatch")][0].databaseId // empty')"
+            if [ -n "$published_run" ]; then
+              published="$(gh run view "$published_run" --repo "$GITHUB_REPOSITORY" --json jobs \
+                --jq 'any(.jobs[]; any(.steps[]?; .name == "Publish rolling release" and .conclusion == "success"))')"
+              release="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/rolling-release" 2>/dev/null || true)"
+              if [ "$published" = true ] && [ -n "$release" ] && jq -e '
+                .draft == false and
+                ([.assets[] | select(.state == "uploaded" and .size > 0) | .name] |
+                  index("POPSLOADER.ELF") != null and index("PS1_POPSLOADER.psu") != null and
+                  index("SHA256SUMS.txt") != null and
+                  any(.[]; startswith("PS1_POPSLOADER-") and endswith(".zip")) and
+                  any(.[]; startswith("POPSLOADER-rolling-release-") and endswith(".zip")))
+              ' <<< "$release" >/dev/null; then
+                echo "Rolling already published pinned RiptOPL Ember source $pin_commit."
+                exit 0
+              fi
+            fi
           fi
           active="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow rolling-release.yml \
-            --branch dev --limit 20 --json status \
-            --jq '[.[] | select(.status != "completed")] | length')"
+            --branch dev --limit 20 --json status,event \
+            --jq '[.[] | select(.status != "completed" and (.event == "push" or .event == "workflow_dispatch"))] | length')"
           if [ "$active" != 0 ]; then
             echo "Rolling build already in progress."
             exit 0

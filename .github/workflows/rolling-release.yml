@@ -369,12 +369,9 @@ jobs:
           compression-level: 0
 
       - name: Publish rolling release
-        # push-only: pull_request runs still build + harness-gate the merge
-        # preview, but must never move the floating rolling-release tag -- PR
-        # #510 (opened 2026-07-16) silently republished the rolling channel
-        # from its synthetic merge commit because this step had no event gate
-        # (the MEGA job below always had one).
-        if: success() && github.event_name == 'push'
+        # Only dev pushes or explicit dev dispatches (including Ember Watch)
+        # publish. PR previews and dispatches from other branches never retag.
+        if: success() && github.ref == 'refs/heads/dev' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         shell: sh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -577,9 +574,9 @@ jobs:
   mega-archive:
     name: Archive rolling build to MEGA
     needs: build-and-publish
-    # Only real branch pushes archive (PR builds skip). Secret-less forks also skip via the
-    # per-step env.USERNAME guard below, so this never fails for a fork.
-    if: github.event_name == 'push'
+    # Archive the same trusted dev events that publish; PR previews never archive.
+    # Secret-less forks skip via the per-step credential guard below.
+    if: github.ref == 'refs/heads/dev' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     env:
       # Repo secrets MEGA_USERNAME / MEGA_PASSWORD, exposed under the names USERNAME / PASSWORD
