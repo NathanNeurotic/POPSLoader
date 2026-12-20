@@ -14,6 +14,13 @@ git clone --quiet --filter=blob:none --no-checkout \
 git -C /tmp/riptopl-kit checkout --quiet "$RIPTOPL_SHA" -- POPS Example/APP_RIPTOPL-OFFICIALROLLING-VERSION.ZIP/POPS .github/scripts/verify_psu_with_psumanager.cpp third_party/PSUManager/src/core
 git clone --quiet --filter=blob:none --single-branch --branch rebuild/main --no-checkout \
   "https://github.com/$RIPTOPL_EMBER_REPO.git" /tmp/riptopl-ember
+RIPTOPL_EMBER_CURRENT_SHA=$(git -C /tmp/riptopl-ember rev-parse HEAD)
+RIPTOPL_EMBER_CURRENT_TREE=$(git -C /tmp/riptopl-ember rev-parse "$RIPTOPL_EMBER_CURRENT_SHA:ship/EMBER")
+RIPTOPL_EMBER_PINNED_TREE=$(git -C /tmp/riptopl-ember rev-parse "$RIPTOPL_EMBER_SHA:ship/EMBER")
+if [ "$RIPTOPL_EMBER_CURRENT_TREE" != "$RIPTOPL_EMBER_PINNED_TREE" ]; then
+  echo "Pinned Ember tree is stale relative to RiptOPL rebuild/main; run Ember Watch before building." >&2
+  exit 1
+fi
 git -C /tmp/riptopl-ember checkout --quiet "$RIPTOPL_EMBER_SHA" -- ship/EMBER
 rm -rf dist_root POPSLOADER.zip PS1_POPSLOADER.psu
 mkdir -p dist_root/APPS/PS1_POPSLOADER dist_root/POPS dist_root/EMBER/games/ExampleGame
