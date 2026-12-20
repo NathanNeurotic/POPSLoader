@@ -63,6 +63,13 @@ jobs:
           RIPTOPL_EMBER_DIR="$RIPTOPL_EMBER_REPO_DIR/ship/EMBER"
           git clone --quiet --filter=blob:none --single-branch --branch rebuild/main --no-checkout \
             "https://github.com/$RIPTOPL_EMBER_REPO.git" "$RIPTOPL_EMBER_REPO_DIR"
+          RIPTOPL_EMBER_CURRENT_SHA="$(git -C "$RIPTOPL_EMBER_REPO_DIR" rev-parse HEAD)"
+          RIPTOPL_EMBER_CURRENT_TREE="$(git -C "$RIPTOPL_EMBER_REPO_DIR" rev-parse "$RIPTOPL_EMBER_CURRENT_SHA:ship/EMBER")"
+          RIPTOPL_EMBER_PINNED_TREE="$(git -C "$RIPTOPL_EMBER_REPO_DIR" rev-parse "$RIPTOPL_EMBER_SHA:ship/EMBER")"
+          if [ "$RIPTOPL_EMBER_CURRENT_TREE" != "$RIPTOPL_EMBER_PINNED_TREE" ]; then
+            echo "Pinned Ember tree is stale relative to current RiptOPL rebuild/main; update the source pin before publishing." >&2
+            exit 1
+          fi
           git -C "$RIPTOPL_EMBER_REPO_DIR" checkout --quiet "$RIPTOPL_EMBER_SHA" -- ship/EMBER
           test -s "$RIPTOPL_EMBER_DIR/ember.elf"
           test -s "$RIPTOPL_EMBER_DIR/LICENSE.txt"
@@ -70,7 +77,7 @@ jobs:
           test ! -e "$RIPTOPL_EMBER_DIR/LICENSE-BETA.txt"
           test ! -e "$RIPTOPL_EMBER_DIR/bios.bin"
           RIPTOPL_EMBER_SHA256="$(sha256sum "$RIPTOPL_EMBER_DIR/ember.elf" | cut -d' ' -f1)"
-          export RIPTOPL_EMBER_DIR RIPTOPL_EMBER_SHA256 RIPTOPL_EMBER_REPO RIPTOPL_EMBER_SHA
+          export RIPTOPL_EMBER_DIR RIPTOPL_EMBER_SHA256 RIPTOPL_EMBER_REPO RIPTOPL_EMBER_SHA RIPTOPL_EMBER_CURRENT_SHA
           python3 - <<'PY'
           import hashlib, os, pathlib, struct, subprocess, tempfile, zipfile
           expected = {"POPSLOADER.ELF", "POPSTARTER.ELF", "icon.sys",
@@ -130,6 +137,7 @@ jobs:
             echo "Build image: ps2dev/ps2dev:v2.0.0"
             echo "Ember source: https://github.com/$RIPTOPL_EMBER_REPO/tree/$RIPTOPL_EMBER_SHA/ship/EMBER"
             echo "Ember source commit: $RIPTOPL_EMBER_SHA"
+            echo "RiptOPL rebuild/main head: $RIPTOPL_EMBER_CURRENT_SHA"
             echo "Ember SHA256: $RIPTOPL_EMBER_SHA256"
             echo "Not hardware certified; Ember and UDPFS remain experimental"
           } > BUILD-MANIFEST.txt
