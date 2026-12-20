@@ -94,7 +94,7 @@
 </tbody>
 </table>
 <p>Passing CI proves builds and packages passed automated checks; <strong>it does not prove that a game, device, controller or VMC works on a physical PS2</strong>. Consult the <a href="qa-regression-matrix.html">hardware QA matrix</a>.</p>
-<h2 id="install-popsloader-with-ember-v08">Install POPSLoader with Ember v0.8</h2>
+<h2 id="install-popsloader-with-riptopls-ember">Install POPSLoader with RiptOPL's Ember</h2>
 <p>Download the full <a href="https://github.com/NathanNeurotic/POPSLoader/releases/download/1.4.8/PS1_POPSLOADER-1.4.8.zip">POPSLoader 1.4.8 PS1_POPSLOADER-1.4.8.zip</a> or select <code>PS1_POPSLOADER-&lt;version&gt;.zip</code> from the <a href="https://github.com/NathanNeurotic/POPSLoader/releases/tag/rolling-release">latest rolling release</a>. The package's device-root layout is:</p>
 <pre><code class="language-text">APPS/
   PS1_POPSLOADER/
@@ -170,8 +170,8 @@ PS1_POPSLOADER.psu          Alternative app-only PS2 memory-card save
 </table>
 <p>HDD/PFS artwork belongs under <code>__common/POPS/ART/</code>. The UDPFS mode uses Okeanos' UDPFS Assault 1.0.1 (since 1.4.2) with no USB requirement; it also plays <code>POPS/*.cue</code> games without conversion; end-to-end console UDPFS behavior is not hardware-certified. SMBv1 and UDPFS use mutually exclusive network stacks: restart before switching between them. See <a href="device-support.html">device details</a> and <a href="udpfs-bdma.html">UDPFS setup</a>.</p>
 <h3 id="ember-options-and-safety">Ember options and safety</h3>
-<p>Set the bundled <strong>Ember v0.8</strong> core's global options under <strong>Settings → Ember PS1 Core</strong>. On an <code>[Ember]</code> game row, press <strong>L2</strong> for timing, dither, shading and controller overrides; <code>Default</code> inherits the global option. Ember may create virtual memory cards in each game folder on writable media. <strong>Game launch, controller operation after the keep-IOP handoff and VMC persistence remain unverified on real hardware.</strong> POPStarter VCD success does not establish Ember success.</p>
-<p>Credits and redistribution: <a href="https://github.com/Gageformer/Ember">Gageformer's Ember</a> (unmodified core with <code>EMBER/LICENSE.txt</code>), <a href="https://github.com/NathanNeurotic/RiptOPL">RiptOPL</a> (device/backend reference), <a href="https://github.com/Okeanos86/BDMAssault">Okeanos's BDM-UDPFS Assault</a> and <a href="https://github.com/israpps/BDMAssault">israpps BDM Assault</a>. The <a href="https://github.com/NathanNeurotic/POPSLoader/blob/dev/github/workflows/ember-watch.yml">weekly Ember Watch</a> verifies upstream asset digests, <strong>not</strong> hardware gameplay.</p>
+<p>Set the bundled <strong>RiptOPL-sourced Ember</strong> core's global options under <strong>Settings → Ember PS1 Core</strong>. On an <code>[Ember]</code> game row, press <strong>L2</strong> for timing, dither, shading and controller overrides; <code>Default</code> inherits the global option. Ember may create virtual memory cards in each game folder on writable media. <strong>Game launch, controller operation after the keep-IOP handoff and VMC persistence remain unverified on real hardware.</strong> POPStarter VCD success does not establish Ember success.</p>
+<p>Credits and redistribution: <a href="https://github.com/Gageformer/Ember">Gageformer's Ember</a> (unmodified core with <code>EMBER/LICENSE.txt</code>), <a href="https://github.com/NathanNeurotic/RiptOPL">RiptOPL</a> (verified Ember bundle and device/backend reference), <a href="https://github.com/Okeanos86/BDMAssault">Okeanos's BDM-UDPFS Assault</a> and <a href="https://github.com/israpps/BDMAssault">israpps BDM Assault</a>. The <a href="https://github.com/NathanNeurotic/POPSLoader/blob/dev/github/workflows/ember-watch.yml">Ember Watch</a> tracks the verified <code>ship/EMBER/</code> payload in RiptOPL and updates POPSLoader's pinned source when that tree changes; it does <strong>not</strong> verify hardware gameplay.</p>
 <h2 id="main-features">Main features</h2>
 <ul>
 <li>Cover-art PS1 browser for POPStarter VCD games and separate labeled Ember games.</li>
@@ -511,7 +511,7 @@ PS1_POPSLOADER.psu          Alternative app-only PS2 memory-card save
 <h2 id="credits">Credits</h2>
 <ul>
 <li><strong><a href="https://github.com/israpps">israpps (El_isra)</a></strong>: Original POPSLoader project creator and BDM Assault reference work.</li>
-<li><strong><a href="https://github.com/Gageformer/Ember">Gageformer</a></strong>: Ember PS1 emulator, bundled unmodified with its beta licence.</li>
+<li><strong><a href="https://github.com/Gageformer/Ember">Gageformer</a></strong>: Original Ember PS1 emulator and beta licence; the shipped binary is sourced from the verified <a href="https://github.com/NathanNeurotic/RiptOPL">RiptOPL</a> <code>ship/EMBER/</code> bundle.</li>
 <li><strong><a href="https://github.com/Okeanos86/BDMAssault">Okeanos</a></strong>: UDPFS Assault PS1 network read/write driver.</li>
 <li><strong>Daniel Santos</strong>: Creator of the Enceladus runtime foundation.</li>
 <li><strong><a href="https://www.psx-place.com/members/krhacken.98/">krHACKen</a></strong>: Author of <a href="https://www.psx-place.com/resources/popstarter.683/">POPStarter</a>.</li>
