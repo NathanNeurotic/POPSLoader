@@ -2,7 +2,7 @@
 
 ## Development all-in-one ZIP
 
-`PS1_POPSLOADER-<version>.zip` (named `PS1_POPSLOADER.zip` up to the 1.4.0 release) contains these three device-root trees: `APPS/`, `POPS/`, and `EMBER/`, plus a standalone `PS1_POPSLOADER.psu` inside the ZIP. `POPS/` copies the complete pinned RiptOPL support-file set, and `EMBER/` copies the independently pinned **unmodified** Ember release plus licence and a non-playable example game-folder layout. All other scripts, drivers and legacy assets must retain their upstream attribution. A missing source component is a packaging failure, not a reason to silently omit it.
+`PS1_POPSLOADER-<version>.zip` (named `PS1_POPSLOADER.zip` up to the 1.4.0 release) contains these three device-root trees: `APPS/`, `POPS/`, and `EMBER/`, plus a standalone `PS1_POPSLOADER.psu` inside the ZIP. `POPS/` copies the complete pinned RiptOPL support-file set, and `EMBER/` copies the pinned **unmodified** `ship/EMBER/` tree from RiptOPL, including its licence and a non-playable example game-folder layout. All other scripts, drivers and legacy assets must retain their upstream attribution. A missing source component is a packaging failure, not a reason to silently omit it.
 
 `APPS/PS1_POPSLOADER/` contains **exactly**:
 
@@ -23,11 +23,11 @@ No other files are put into that eight-file application directory.
 
 `PS1_POPSLOADER.psu` uses the PS2 save-directory header **PS1_POPSLOADER**, plus the eight direct files above. There is **no nested `PS1_POPSLOADER/` folder** in the PSU. The PSU contains neither `POPS/` nor `EMBER/`; those are installed separately on your storage device. The package writer preserves RiptOPL-compatible PSU entry layout, timestamps and padding, and rejects data that would exceed an 8 MiB memory-card image.
 
-CI verifies the PSU files against `APPS/PS1_POPSLOADER/` **byte-for-byte**, using both the Python parser and RiptOPL's preserved PSUManager C++ reader. It also checks the full ZIP, required Ember licence, pinned POPS/Ember source files, and accidental BIOS inclusion. Passing those checks does not prove the games launch or saves work on hardware.
+CI verifies the PSU files against `APPS/PS1_POPSLOADER/` **byte-for-byte**, using both the Python parser and RiptOPL's preserved PSUManager C++ reader. It also checks the full ZIP, required Ember licence, pinned POPS files, byte-for-byte RiptOPL Ember source files, and accidental BIOS inclusion. Passing those checks does not prove the games launch or saves work on hardware.
 
 ## Other release assets
 
-Official and rolling releases also publish the bare `POPSLOADER.ELF` and a `SHA256SUMS.txt` listing the SHA-256 of the ZIP, the PSU and the ELF. **Settings → About → Check for Updates** (1.4.5 and later) downloads exactly these two: it fetches `POPSLOADER.ELF` and refuses it unless it matches `SHA256SUMS.txt`. Official releases add `BUILD-MANIFEST.txt` (source commit, CI run, build image and the bundled Ember digest).
+Official and rolling releases also publish the bare `POPSLOADER.ELF` and a `SHA256SUMS.txt` listing the SHA-256 of the ZIP, the PSU and the ELF. **Settings → About → Check for Updates** (1.4.5 and later) downloads exactly these two: it fetches `POPSLOADER.ELF` and refuses it unless it matches `SHA256SUMS.txt`. Official releases add `BUILD-MANIFEST.txt` (POPSLoader source commit, CI run, build image, pinned RiptOPL Ember source commit and bundled Ember digest).
 
 ## Channels and compatibility
 
