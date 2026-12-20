@@ -75,7 +75,7 @@ HDD/PFS artwork belongs under `__common/POPS/ART/`. The UDPFS mode uses Okeanos'
 
 Set the bundled **RiptOPL-sourced Ember** core's global options under **Settings → Ember PS1 Core**. On an `[Ember]` game row, press **L2** for timing, dither, shading and controller overrides; `Default` inherits the global option. Ember may create virtual memory cards in each game folder on writable media. **Game launch, controller operation after the keep-IOP handoff and VMC persistence remain unverified on real hardware.** POPStarter VCD success does not establish Ember success.
 
-Credits and redistribution: [Gageformer's Ember](https://github.com/Gageformer/Ember) (unmodified core with `EMBER/LICENSE.txt`), [RiptOPL](https://github.com/NathanNeurotic/RiptOPL) (device/backend reference), [Okeanos's BDM-UDPFS Assault](https://github.com/Okeanos86/BDMAssault) and [israpps BDM Assault](https://github.com/israpps/BDMAssault). The [Ember Watch](.github/workflows/ember-watch.yml) tracks the verified `ship/EMBER/` payload in RiptOPL and updates POPSLoader's pinned source when that tree changes; it does **not** verify hardware gameplay.
+Credits and redistribution: [Gageformer's Ember](https://github.com/Gageformer/Ember) (unmodified core with `EMBER/LICENSE.txt`), [RiptOPL](https://github.com/NathanNeurotic/RiptOPL) (verified Ember bundle and device/backend reference), [Okeanos's BDM-UDPFS Assault](https://github.com/Okeanos86/BDMAssault) and [israpps BDM Assault](https://github.com/israpps/BDMAssault). The [Ember Watch](.github/workflows/ember-watch.yml) tracks the verified `ship/EMBER/` payload in RiptOPL and updates POPSLoader's pinned source when that tree changes; it does **not** verify hardware gameplay.
 
 ## Main features
 
