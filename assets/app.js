@@ -511,6 +511,7 @@
     ["RiptOPL", "RiptOPL"],
     ["PS2-Servers", "PS2-Servers"], ["launcHER", "launcHER"],
     ["Simple-Media-System", "Simple-Media-System"], ["POPSLoader", "POPSLoader"],
+    ["cAIntroller", "cAIntroller"],
     ["PlayStation 2 Software Plaza", "PS2SP"]
   ];
   var LANGS = [
