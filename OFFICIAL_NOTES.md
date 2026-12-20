@@ -8,7 +8,7 @@ This release fixes UDPFS games not showing up, Ember launches from some devices,
 - **Ember:** `ember.elf` now also loads from UDPFS, MMCE and when IOP memory is low (it is read through fileXio when the first load method fails, as RiptOPL does).
 - **BDMA drivers:** a card staged by an older POPSLoader now gets the current drivers once. A small `POPSTARTER/bdma_stamp.txt` records which driver set is on the card; `bdma_mode.txt` is unchanged.
 
-Everything from [1.4.7](https://github.com/NathanNeurotic/POPSLoader/releases/tag/1.4.7) is included, with the same Ember v0.8 core. 1.4.5 and later can install this release from **Settings, About, Check for Updates**.
+Everything from [1.4.7](https://github.com/NathanNeurotic/POPSLoader/releases/tag/1.4.7) is included, with Ember sourced from the pinned RiptOPL `ship/EMBER/` tree. 1.4.5 and later can install this release from **Settings, About, Check for Updates**.
 
 ## Installation
 
@@ -16,4 +16,4 @@ Use `PS1_POPSLOADER-1.4.8.zip` for the complete kit, `PS1_POPSLOADER.psu` for th
 
 ## Validation and limits
 
-Assets come from the exact passing master CI run, and the release check confirms the bundled `ember.elf` matches the digest of Gageformer's latest release. **These changes have not been tested on a real PS2 or in an emulator.** Ember remains experimental; supply your own BIOS and games. All 1.4.7 limits still apply.
+Assets come from the exact passing master CI run. The release check confirms every bundled Ember source file matches the pinned `NathanNeurotic/RiptOPL` commit byte-for-byte, including `ember.elf` and its licence. **These changes have not been tested on a real PS2 or in an emulator.** Ember remains experimental; supply your own BIOS and games. All 1.4.7 limits still apply.
