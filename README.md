@@ -22,7 +22,7 @@
 
 Passing CI proves builds and packages passed automated checks; **it does not prove that a game, device, controller or VMC works on a physical PS2**. Consult the [hardware QA matrix](QA_REGRESSION_MATRIX.md).
 
-## Install POPSLoader with Ember v0.8
+## Install POPSLoader with RiptOPL's Ember
 
 Download the full [POPSLoader 1.4.8 PS1_POPSLOADER-1.4.8.zip](https://github.com/NathanNeurotic/POPSLoader/releases/download/1.4.8/PS1_POPSLOADER-1.4.8.zip) or select `PS1_POPSLOADER-<version>.zip` from the [latest rolling release](https://github.com/NathanNeurotic/POPSLoader/releases/tag/rolling-release). The package's device-root layout is:
 
@@ -73,9 +73,9 @@ HDD/PFS artwork belongs under `__common/POPS/ART/`. The UDPFS mode uses Okeanos'
 
 ### Ember options and safety
 
-Set the bundled **Ember v0.8** core's global options under **Settings → Ember PS1 Core**. On an `[Ember]` game row, press **L2** for timing, dither, shading and controller overrides; `Default` inherits the global option. Ember may create virtual memory cards in each game folder on writable media. **Game launch, controller operation after the keep-IOP handoff and VMC persistence remain unverified on real hardware.** POPStarter VCD success does not establish Ember success.
+Set the bundled **RiptOPL-sourced Ember** core's global options under **Settings → Ember PS1 Core**. On an `[Ember]` game row, press **L2** for timing, dither, shading and controller overrides; `Default` inherits the global option. Ember may create virtual memory cards in each game folder on writable media. **Game launch, controller operation after the keep-IOP handoff and VMC persistence remain unverified on real hardware.** POPStarter VCD success does not establish Ember success.
 
-Credits and redistribution: [Gageformer's Ember](https://github.com/Gageformer/Ember) (unmodified core with `EMBER/LICENSE.txt`), [RiptOPL](https://github.com/NathanNeurotic/RiptOPL) (device/backend reference), [Okeanos's BDM-UDPFS Assault](https://github.com/Okeanos86/BDMAssault) and [israpps BDM Assault](https://github.com/israpps/BDMAssault). The [weekly Ember Watch](.github/workflows/ember-watch.yml) verifies upstream asset digests, **not** hardware gameplay.
+Credits and redistribution: [Gageformer's Ember](https://github.com/Gageformer/Ember) (unmodified core with `EMBER/LICENSE.txt`), [RiptOPL](https://github.com/NathanNeurotic/RiptOPL) (verified Ember bundle and device/backend reference), [Okeanos's BDM-UDPFS Assault](https://github.com/Okeanos86/BDMAssault) and [israpps BDM Assault](https://github.com/israpps/BDMAssault). The [Ember Watch](.github/workflows/ember-watch.yml) tracks the verified `ship/EMBER/` payload in RiptOPL and updates POPSLoader's pinned source when that tree changes; it does **not** verify hardware gameplay.
 
 ## Main features
 
@@ -297,7 +297,7 @@ See [STATE.md](STATE.md) "Known Open Work" and [ROADMAP.md](ROADMAP.md) for the 
 ## Credits
 
 *   **[israpps (El_isra)](https://github.com/israpps)**: Original POPSLoader project creator and BDM Assault reference work.
-*   **[Gageformer](https://github.com/Gageformer/Ember)**: Ember PS1 emulator, bundled unmodified with its beta licence.
+*   **[Gageformer](https://github.com/Gageformer/Ember)**: Original Ember PS1 emulator and beta licence; the shipped binary is sourced from the verified [RiptOPL](https://github.com/NathanNeurotic/RiptOPL) `ship/EMBER/` bundle.
 *   **[Okeanos](https://github.com/Okeanos86/BDMAssault)**: UDPFS Assault PS1 network read/write driver.
 *   **Daniel Santos**: Creator of the Enceladus runtime foundation.
 *   **[krHACKen](https://www.psx-place.com/members/krhacken.98/)**: Author of [POPStarter](https://www.psx-place.com/resources/popstarter.683/).
@@ -319,7 +319,7 @@ See [STATE.md](STATE.md) "Known Open Work" and [ROADMAP.md](ROADMAP.md) for the 
 
 ## Development & Building
 
-GitHub Actions is the canonical build path. The pinned CI image is `ps2dev/ps2dev:v2.0.0`. Every change must pass the CI workflow in `.github/workflows/compilation.yml` before merging; rolling release artifacts for testing are produced by `.github/workflows/rolling-release.yml` on push to `dev`. Pull-request events build and run the same gates but no longer publish: the publish step is gated on `github.event_name == 'push'` (PR #511, 2026-07-16). CI now runs a live `luac` syntax gate over the embedded Lua (`bin/POPSLDR/*.lua` + `etc/boot.lua`) and hard-fails on a syntax error — note this catches **syntax** only; runtime and load-order errors still only surface on real PS2 / PCSX2.
+GitHub Actions is the canonical build path. The pinned CI image is `ps2dev/ps2dev:v2.0.0`. Every change must pass the CI workflow in `.github/workflows/compilation.yml` before merging; rolling release artifacts for testing are produced by `.github/workflows/rolling-release.yml` on push to `dev` or explicit dispatch on `dev` (including Ember Watch). Pull-request events build and run the same gates but never publish. CI now runs a live `luac` syntax gate over the embedded Lua (`bin/POPSLDR/*.lua` + `etc/boot.lua`) and hard-fails on a syntax error — note this catches **syntax** only; runtime and load-order errors still only surface on real PS2 / PCSX2.
 
 POPSLoader is an EE C/C++ application (`src/`) with the entire front-end UI and launch logic written as embedded Lua (`bin/POPSLDR/*.lua`, `etc/boot.lua`) and an embedded IOP-side child ELF loader (`src/elf_loader/`). The Lua scripts, PNG art, IRX modules, and the child loader are all baked directly into the EE ELF at build time via `bin2c`, so the on-card scripts are not read at runtime — building from source is required to change them.
 
@@ -339,4 +339,4 @@ This cleans, force-regenerates the embedded child ELF loader (`elfloader`), then
 
 To grab the latest test build, open the [rolling release page](https://github.com/NathanNeurotic/POPSLoader/releases/tag/rolling-release). The ZIP names end with the build version (`PS1_POPSLOADER-<version>.zip`, `POPSLOADER-rolling-release-<version>.zip`), so there is no fixed download link for them; [POPSLOADER.ELF](https://github.com/NathanNeurotic/POPSLoader/releases/download/rolling-release/POPSLOADER.ELF) and [PS1_POPSLOADER.psu](https://github.com/NathanNeurotic/POPSLoader/releases/download/rolling-release/PS1_POPSLOADER.psu) keep fixed names.
 
-> 🗄️ **Permanent archive (MEGA):** the GitHub `rolling-release` pre-release only ever holds the *latest* build; every push overwrites it. So **every** branch rolling build is also archived permanently to MEGA as one self-contained zip, each in its own immutable `run_<number>` folder (nothing is ever overwritten there). Use the **Rolling archive** link at the top of this README, or [browse the archive here](https://mega.nz/folder/W9wXyLjD#8hk7Wv-EEPfKPTDN-guKdQ), to grab any past build.
+> 🗄️ **Permanent archive (MEGA):** the GitHub `rolling-release` pre-release only ever holds the *latest* build; every publishing dev build overwrites it. So **every** branch rolling build is also archived permanently to MEGA as one self-contained zip, each in its own immutable `run_<number>` folder (nothing is ever overwritten there). Use the **Rolling archive** link at the top of this README, or [browse the archive here](https://mega.nz/folder/W9wXyLjD#8hk7Wv-EEPfKPTDN-guKdQ), to grab any past build.

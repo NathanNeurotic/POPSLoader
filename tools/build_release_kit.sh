@@ -1,18 +1,24 @@
 #!/bin/sh
 set -eu
 # Pin the reference install assets so POPS and EMBER cannot change
-# unexpectedly when upstream updates. POPS is pinned separately from Ember.
-# Ember Watch verifies Gageformer's release digest and updates the Ember pin.
+# unexpectedly when their source repositories update. POPS is pinned separately.
+# Ember is sourced only from RiptOPL's verified ship/EMBER tree; Ember Watch
+# advances this exact source commit when that tree changes.
 # dfa28822 = Open-PS2-Loader #1241: ships the current i.LINK driver (usbhdfsd.irx.ilink,
 # 27,769 B); the previous pin (ebb62e1d) shipped the older 21,609 B build.
 RIPTOPL_SHA=dfa28822d324ae23b653a2a7585815eaac0cb671
+RIPTOPL_EMBER_REPO=NathanNeurotic/RiptOPL
 RIPTOPL_EMBER_SHA=29bd6c6cec3832e76b1cee6e0ae004f2e9c96293
+KIT_TMP=$(mktemp -d)
+export KIT_TMP
+trap 'rm -rf "$KIT_TMP"' EXIT
 git clone --quiet --filter=blob:none --no-checkout \
-  https://github.com/NathanNeurotic/Open-PS2-Loader.git /tmp/riptopl-kit
-git -C /tmp/riptopl-kit checkout --quiet "$RIPTOPL_SHA" -- POPS Example/APP_RIPTOPL-OFFICIALROLLING-VERSION.ZIP/POPS .github/scripts/verify_psu_with_psumanager.cpp third_party/PSUManager/src/core
+  https://github.com/NathanNeurotic/Open-PS2-Loader.git "$KIT_TMP/riptopl-kit"
+git -C "$KIT_TMP/riptopl-kit" checkout --quiet "$RIPTOPL_SHA" -- POPS Example/APP_RIPTOPL-OFFICIALROLLING-VERSION.ZIP/POPS .github/scripts/verify_psu_with_psumanager.cpp third_party/PSUManager/src/core
 git clone --quiet --filter=blob:none --single-branch --branch rebuild/main --no-checkout \
-  https://github.com/NathanNeurotic/RiptOPL.git /tmp/riptopl-ember
-git -C /tmp/riptopl-ember checkout --quiet "$RIPTOPL_EMBER_SHA" -- ship/EMBER
+  "https://github.com/$RIPTOPL_EMBER_REPO.git" "$KIT_TMP/riptopl-ember"
+# Build the exact pin even if RiptOPL has since updated: retries remain reproducible.
+git -C "$KIT_TMP/riptopl-ember" checkout --quiet "$RIPTOPL_EMBER_SHA" -- ship/EMBER
 rm -rf dist_root POPSLOADER.zip PS1_POPSLOADER.psu
 mkdir -p dist_root/APPS/PS1_POPSLOADER dist_root/POPS dist_root/EMBER/games/ExampleGame
 test -s bin/POPSLOADER.ELF
@@ -23,18 +29,19 @@ for f in POPSTARTER.ELF icon.sys list.icn copy.icn del.icn title.cfg APPINFO.PBT
   cp "bin/POPSLDR/$f" "dist_root/APPS/PS1_POPSLOADER/$f"
 done
 cp third_party/mbedtls/LICENSE dist_root/LICENSE-MBEDTLS.txt
-cp -a /tmp/riptopl-kit/POPS/. dist_root/POPS/
-cp -a /tmp/riptopl-ember/ship/EMBER/. dist_root/EMBER/
+cp -a "$KIT_TMP/riptopl-kit/POPS/." dist_root/POPS/
+cp -a "$KIT_TMP/riptopl-ember/ship/EMBER/." dist_root/EMBER/
 for f in CHEATS.TXT IGR_BG.TM2 IGR_NO.TM2 IGR_YES.TM2 POPSTARTER.KELF TROJAN_7.BIN; do
-  test -s "/tmp/riptopl-kit/Example/APP_RIPTOPL-OFFICIALROLLING-VERSION.ZIP/POPS/$f"
-  cp "/tmp/riptopl-kit/Example/APP_RIPTOPL-OFFICIALROLLING-VERSION.ZIP/POPS/$f" "dist_root/POPS/$f"
+  test -s "$KIT_TMP/riptopl-kit/Example/APP_RIPTOPL-OFFICIALROLLING-VERSION.ZIP/POPS/$f"
+  cp "$KIT_TMP/riptopl-kit/Example/APP_RIPTOPL-OFFICIALROLLING-VERSION.ZIP/POPS/$f" "dist_root/POPS/$f"
 done
 # Fail closed if any reference POPS or Ember component was lost or changed.
 # Only the deliberately added ExampleGame placeholder may differ from source.
 python3 - <<'PY'
+import os
 from pathlib import Path
-for part, source in (('POPS', '/tmp/riptopl-kit/POPS'), ('EMBER', '/tmp/riptopl-ember/ship/EMBER')):
-    original = Path(source)
+for part, source in (('POPS', 'riptopl-kit/POPS'), ('EMBER', 'riptopl-ember/ship/EMBER')):
+    original = Path(os.environ['KIT_TMP']) / source
     package = Path('dist_root') / part
     files = [p for p in original.rglob('*') if p.is_file()]
     if not files:
@@ -73,6 +80,13 @@ mv dist_root/POPS/UDPFSCONFIG.DAT dist_root/POPS/UDPFSCONFIG.DAT.example
 
 test -s dist_root/EMBER/ember.elf
 test -s dist_root/EMBER/LICENSE.txt
+test -s "dist_root/EMBER/Ember Official Webpage.url"
+python3 - <<'PY'
+import pathlib, struct
+core = pathlib.Path("dist_root/EMBER/ember.elf").read_bytes()
+if not (65536 <= len(core) <= 16 * 1024 * 1024) or core[:6] != b'\x7fELF\x01\x01' or struct.unpack_from('<H', core, 18)[0] != 8:
+    raise SystemExit("Invalid RiptOPL Ember ELF")
+PY
 test ! -e dist_root/EMBER/LICENSE-BETA.txt
 test ! -e dist_root/EMBER/bios.bin
 # Never accidentally distribute user-owned BIOS dumps anywhere in the kit.
@@ -87,11 +101,11 @@ printf 'FILE "ExampleGame.bin" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00
 python3 tools/package_psu.py build dist_root/APPS/PS1_POPSLOADER dist_root/PS1_POPSLOADER.psu
 # Independent cross-check with RiptOPL's original PSUManager C++ reader:
 # reject malformed archives, nested files, extra entries and content drift.
-g++ -std=c++17 -O2 /tmp/riptopl-kit/.github/scripts/verify_psu_with_psumanager.cpp \
-  /tmp/riptopl-kit/third_party/PSUManager/src/core/PsuArchive.cpp \
-  /tmp/riptopl-kit/third_party/PSUManager/src/core/PsuDate.cpp \
-  -o /tmp/popsloader-verify-psu
-/tmp/popsloader-verify-psu dist_root/PS1_POPSLOADER.psu dist_root/APPS/PS1_POPSLOADER
+g++ -std=c++17 -O2 "$KIT_TMP/riptopl-kit/.github/scripts/verify_psu_with_psumanager.cpp" \
+  "$KIT_TMP/riptopl-kit/third_party/PSUManager/src/core/PsuArchive.cpp" \
+  "$KIT_TMP/riptopl-kit/third_party/PSUManager/src/core/PsuDate.cpp" \
+  -o "$KIT_TMP/popsloader-verify-psu"
+"$KIT_TMP/popsloader-verify-psu" dist_root/PS1_POPSLOADER.psu dist_root/APPS/PS1_POPSLOADER
 cp dist_root/PS1_POPSLOADER.psu PS1_POPSLOADER.psu
 (cd dist_root && find APPS POPS EMBER -type f | LC_ALL=C sort | zip -X -9 ../POPSLOADER.zip -@ >/dev/null)
 (cd dist_root && zip -X -9 ../POPSLOADER.zip PS1_POPSLOADER.psu LICENSE-MBEDTLS.txt >/dev/null)
