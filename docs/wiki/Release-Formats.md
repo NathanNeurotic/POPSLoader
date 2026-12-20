@@ -23,7 +23,7 @@ No other files are put into that eight-file application directory.
 
 `PS1_POPSLOADER.psu` uses the PS2 save-directory header **PS1_POPSLOADER**, plus the eight direct files above. There is **no nested `PS1_POPSLOADER/` folder** in the PSU. The PSU contains neither `POPS/` nor `EMBER/`; those are installed separately on your storage device. The package writer preserves RiptOPL-compatible PSU entry layout, timestamps and padding, and rejects data that would exceed an 8 MiB memory-card image.
 
-CI verifies the PSU files against `APPS/PS1_POPSLOADER/` **byte-for-byte**, using both the Python parser and RiptOPL's preserved PSUManager C++ reader. It also checks the full ZIP, required Ember licence, pinned POPS files, byte-for-byte RiptOPL Ember source files, and accidental BIOS inclusion. The build and official-release gates refuse to proceed if the pinned Ember tree is stale relative to RiptOPL's current `rebuild/main` tree. Passing those checks does not prove the games launch or saves work on hardware.
+CI verifies the PSU files against `APPS/PS1_POPSLOADER/` **byte-for-byte**, using both the Python parser and RiptOPL's preserved PSUManager C++ reader. It also checks the full ZIP, required Ember licence, pinned POPS files, byte-for-byte RiptOPL Ember source files, and accidental BIOS inclusion. The pin is synchronized on dev by Ember Watch and promoted with official releases; a later RiptOPL change does not invalidate a previously tested revision. Passing those checks does not prove the games launch or saves work on hardware.
 
 ## Other release assets
 

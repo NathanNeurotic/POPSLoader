@@ -52,7 +52,7 @@ Changes in these files can break core behavior and require extra care:
 - `etc/boot.lua` (pfs1: boot mount normalization)
 - `Makefile`
 - `.github/workflows/compilation.yml`
-- `.github/workflows/rolling-release.yml` (builds and harness-gates on push to `dev` **and** on PR events, but the publish step carries `if: success() && github.event_name == 'push'` — only a push to `dev` moves the canonical `rolling-release` tag and its bare-ELF + zip assets; gated since PR #511, 2026-07-16)
+- `.github/workflows/rolling-release.yml` (builds and harness-gates on push to `dev` **and** on PR events, but only `dev` push or explicit `dev` dispatch events move the canonical `rolling-release` tag and its bare-ELF + zip assets; PR previews never publish)
 
 ## Change Discipline
 - Keep diffs minimal and localized. One objective per branch/PR when feasible.
@@ -70,7 +70,7 @@ Changes in these files can break core behavior and require extra care:
 - GitHub Actions is the canonical build path. The pinned CI image is `ps2dev/ps2dev:v2.0.0`.
 - **The embedded-Lua syntax gate is now LIVE** (`luac5.4 -p` on `bin/POPSLDR/*.lua` + `etc/boot.lua`; the workflows `apk add lua5.4` and hard-fail on a syntax error). It used to silently skip because the ps2dev image shipped no `luac`. It catches **SYNTAX only** — runtime nil-global / type / **load-order** errors stay invisible to it (the `d4b04be` boot brick was exactly such a case).
 - **A host-execution gate covers the runtime class** (2026-07-10): `tools/host_harness.py` EXECUTES the real `system.lua` chunk (ui.lua require'd at its real point) under a mocked PS2 environment on host Lua 5.4 (lupa), then runs a functional battery (Adaptive BDMA staging cycle, partition-game scan, settings round-trips). Both workflows run it after the syntax gate — a real failure hard-fails the build; a container that can't install lupa skips cleanly (check the step log: "skipping host harness" means only the syntax gate ran). Run it locally with `python tools/host_harness.py`. It executes up to the splash/main-loop handoff only, with mocked I/O — hardware remains the only truth for launch paths.
-- Rolling-release publishes the bare `POPSLOADER.ELF` and the zip from one build to the floating `rolling-release` GitHub Release; only a push to `dev` publishes; PR events run the same build and gates but never overwrite the release assets (the publish step is gated on `github.event_name == 'push'`). `POPSTARTER.ELF` (the redistributable homebrew launcher — the POPS engine binaries are NOT redistributable) now ships in both the rolling zip and the formal install zip; do not strip it from a packaging step.
+- Rolling-release publishes the bare `POPSLOADER.ELF` and the zip from one build to the floating `rolling-release` GitHub Release; only a push or explicit workflow dispatch on `dev` publishes; PR events run the same build and gates but never overwrite the release assets. `POPSTARTER.ELF` (the redistributable homebrew launcher — the POPS engine binaries are NOT redistributable) now ships in both the rolling zip and the formal install zip; do not strip it from a packaging step.
 - Hardware testing happens on real PS2 hardware via the maintainer and the testers. Agents cannot run hardware tests.
 
 ## Gotchas / Footguns

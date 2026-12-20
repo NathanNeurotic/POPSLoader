@@ -1,7 +1,7 @@
 name: POPSLoader 1.4.8 Release
 
 # RiptOPL-style reproducible release: publish the exact passing CI artifact.
-# Ember is upstream v0.8, unmodified.
+# Ember is sourced byte-for-byte from the pinned RiptOPL ship/EMBER tree.
 # Official launcher release; Ember and UDPFS remain experimental features.
 on:
   workflow_run:
@@ -35,7 +35,7 @@ jobs:
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Verify 1.4.8 ZIP, flat PSU and official Ember v0.8
+      - name: Verify 1.4.8 ZIP, flat PSU and pinned RiptOPL Ember
         shell: bash
         env:
           VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -52,13 +52,31 @@ jobs:
           unzip -tq POPSLOADER.zip
           mv POPSLOADER.zip PS1_POPSLOADER.zip
           python3 tools/test_udpfs_integration.py PS1_POPSLOADER.zip
-          # Ensure the unmodified bundled binary IS Gageformer's latest release (v0.8).
-          REMOTE_TAG="$(gh api repos/Gageformer/Ember/releases/latest --jq .tag_name)"
-          test "$REMOTE_TAG" = v0.8
-          REMOTE_DIGEST="$(gh api repos/Gageformer/Ember/releases/latest \
-            --jq '[.assets[] | select(.name=="ember.elf")][0].digest')"
-          case "$REMOTE_DIGEST" in sha256:????????????????????????????????????????????????????????????????) ;; *) echo "No valid official Ember digest" >&2; exit 1 ;; esac
-          export REMOTE_DIGEST
+          # Verify against the exact RiptOPL commit used by build_release_kit.sh.
+          # RiptOPL owns upstream Ember synchronization; POPSLoader consumes its
+          # checked-in ship/EMBER tree and must not follow a separate moving release.
+          RIPTOPL_EMBER_REPO="$(sed -n 's/^RIPTOPL_EMBER_REPO=//p' tools/build_release_kit.sh)"
+          RIPTOPL_EMBER_SHA="$(sed -n 's/^RIPTOPL_EMBER_SHA=//p' tools/build_release_kit.sh)"
+          test "$RIPTOPL_EMBER_REPO" = "NathanNeurotic/RiptOPL"
+          [[ "$RIPTOPL_EMBER_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid RiptOPL Ember source pin" >&2; exit 1; }
+          RIPTOPL_EMBER_REPO_DIR="$RUNNER_TEMP/riptopl-ember"
+          RIPTOPL_EMBER_DIR="$RIPTOPL_EMBER_REPO_DIR/ship/EMBER"
+          git clone --quiet --filter=blob:none --single-branch --branch rebuild/main --no-checkout \
+            "https://github.com/$RIPTOPL_EMBER_REPO.git" "$RIPTOPL_EMBER_REPO_DIR"
+          RIPTOPL_EMBER_CURRENT_SHA="$(git -C "$RIPTOPL_EMBER_REPO_DIR" rev-parse HEAD)"
+          RIPTOPL_EMBER_CURRENT_TREE="$(git -C "$RIPTOPL_EMBER_REPO_DIR" rev-parse "$RIPTOPL_EMBER_CURRENT_SHA:ship/EMBER")"
+          RIPTOPL_EMBER_PINNED_TREE="$(git -C "$RIPTOPL_EMBER_REPO_DIR" rev-parse "$RIPTOPL_EMBER_SHA:ship/EMBER")"
+          if [ "$RIPTOPL_EMBER_CURRENT_TREE" != "$RIPTOPL_EMBER_PINNED_TREE" ]; then
+            echo "::warning::RiptOPL Ember has advanced; publishing the exact CI-tested pin. Promote the updated dev pin for the next version."
+          fi
+          git -C "$RIPTOPL_EMBER_REPO_DIR" checkout --quiet "$RIPTOPL_EMBER_SHA" -- ship/EMBER
+          test -s "$RIPTOPL_EMBER_DIR/ember.elf"
+          test -s "$RIPTOPL_EMBER_DIR/LICENSE.txt"
+          test -s "$RIPTOPL_EMBER_DIR/Ember Official Webpage.url"
+          test ! -e "$RIPTOPL_EMBER_DIR/LICENSE-BETA.txt"
+          test ! -e "$RIPTOPL_EMBER_DIR/bios.bin"
+          RIPTOPL_EMBER_SHA256="$(sha256sum "$RIPTOPL_EMBER_DIR/ember.elf" | cut -d' ' -f1)"
+          export RIPTOPL_EMBER_DIR RIPTOPL_EMBER_SHA256 RIPTOPL_EMBER_REPO RIPTOPL_EMBER_SHA RIPTOPL_EMBER_CURRENT_SHA
           python3 - <<'PY'
           import hashlib, os, pathlib, struct, subprocess, tempfile, zipfile
           expected = {"POPSLOADER.ELF", "POPSTARTER.ELF", "icon.sys",
@@ -79,26 +97,47 @@ jobs:
               assert b'SET "VERSION" "1.4.8"' in z.read("APPS/PS1_POPSLOADER/APPINFO.PBT")
               elf = z.read("EMBER/ember.elf")
               assert elf[:6] == b"\x7fELF\x01\x01" and struct.unpack_from("<H", elf, 18)[0] == 8
+              source = pathlib.Path(os.environ["RIPTOPL_EMBER_DIR"])
+              source_files = {
+                  p.relative_to(source).as_posix(): p
+                  for p in source.rglob("*") if p.is_file()
+              }
+              packaged_ember_files = {
+                  n[len("EMBER/"):] for n in entries
+                  if n.startswith("EMBER/") and not n.endswith("/")
+              }
+              example_files = {
+                  "games/ExampleGame/ExampleGame.cue",
+                  "games/ExampleGame/ExampleGame.bin",
+              }
+              assert packaged_ember_files == set(source_files) | example_files, (
+                  packaged_ember_files, set(source_files) | example_files)
+              for relative, source_file in source_files.items():
+                  assert z.read("EMBER/" + relative) == source_file.read_bytes(), (
+                      "Packaged Ember differs from pinned RiptOPL source:", relative)
               digest = hashlib.sha256(elf).hexdigest()
-              assert "sha256:"+digest == os.environ["REMOTE_DIGEST"], (
-                  "Bundled Ember does NOT match official v0.8. Update source pin before releasing.",
-                  digest, os.environ["REMOTE_DIGEST"])
+              assert digest == os.environ["RIPTOPL_EMBER_SHA256"], (
+                  "Bundled Ember does NOT match pinned RiptOPL ship/EMBER/.",
+                  digest, os.environ["RIPTOPL_EMBER_SHA256"])
               with tempfile.TemporaryDirectory() as d:
                   for name in expected:
                       pathlib.Path(d, name).write_bytes(z.read("APPS/PS1_POPSLOADER/"+name))
                   subprocess.run(["python3", "tools/package_psu.py", "verify", d,
                                   "PS1_POPSLOADER.psu"], check=True)
               pathlib.Path("POPSLOADER.ELF").write_bytes(z.read("APPS/PS1_POPSLOADER/POPSLOADER.ELF"))
-          print("PASS: POPSLoader 1.4.8, unmodified official Ember v0.8, exact 8-file PSU")
+          print("PASS: POPSLoader 1.4.8, byte-identical pinned RiptOPL Ember tree, exact 8-file PSU")
           PY
           # Every release ZIP name ends with the version.
           mv PS1_POPSLOADER.zip PS1_POPSLOADER-1.4.8.zip
           {
-            echo "POPSLoader 1.4.8 (upstream Ember v0.8)"
+            echo "POPSLoader 1.4.8 (RiptOPL-sourced Ember)"
             echo "Source: $VERIFIED_SHA"
             echo "CI: https://github.com/$GITHUB_REPOSITORY/actions/runs/$CI_RUN"
             echo "Build image: ps2dev/ps2dev:v2.0.0"
-            echo "Ember SHA256: ${REMOTE_DIGEST#sha256:}"
+            echo "Ember source: https://github.com/$RIPTOPL_EMBER_REPO/tree/$RIPTOPL_EMBER_SHA/ship/EMBER"
+            echo "Ember source commit: $RIPTOPL_EMBER_SHA"
+            echo "RiptOPL rebuild/main head: $RIPTOPL_EMBER_CURRENT_SHA"
+            echo "Ember SHA256: $RIPTOPL_EMBER_SHA256"
             echo "Not hardware certified; Ember and UDPFS remain experimental"
           } > BUILD-MANIFEST.txt
           sha256sum PS1_POPSLOADER-1.4.8.zip PS1_POPSLOADER.psu POPSLOADER.ELF BUILD-MANIFEST.txt > SHA256SUMS.txt
