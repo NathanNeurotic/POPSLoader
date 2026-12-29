@@ -8,7 +8,7 @@ set -eu
 # 27,769 B); the previous pin (ebb62e1d) shipped the older 21,609 B build.
 RIPTOPL_SHA=dfa28822d324ae23b653a2a7585815eaac0cb671
 RIPTOPL_EMBER_REPO=NathanNeurotic/RiptOPL
-RIPTOPL_EMBER_SHA=29bd6c6cec3832e76b1cee6e0ae004f2e9c96293
+RIPTOPL_EMBER_SHA=98e28870601cdf46386196fd89f6ed010e2c1e80
 KIT_TMP=$(mktemp -d)
 export KIT_TMP
 trap 'rm -rf "$KIT_TMP"' EXIT
