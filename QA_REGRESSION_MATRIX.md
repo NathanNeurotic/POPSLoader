@@ -99,6 +99,15 @@ This file is the authoritative detailed run ledger for CI and hardware outcomes.
   backward-compatible inert setting. Do not use S-11's old folder-selection
   instructions as an active acceptance test.
 
+## Network address entry, keyboard nav, and `IPCONFIG.DAT` fallback (#691)
+
+| Area | Status | Evidence or hardware check still required |
+| --- | --- | --- |
+| Four-octet IPv4/netmask editor (`UI.AddressEditor`), clear-to-blank, discard guard, and routing | PASS (host only) | `tools/host_harness.py` T70; visual layout, accelerating hold feel, and console input are **Unknown (verify on hardware)** |
+| On-screen keyboard geometric Up/Down nav, sticky column anchor, cached draw, and early Settings fast-path | PASS (host only) | `tools/host_harness.py` T71, T73; console frame pacing and dropped-tap reduction are **Unknown (verify on hardware)** |
+| Intra-frame pad press latch (`UI.Pad.Poll`) and editor-only repeat cadence | PASS (host only) | `tools/host_harness.py` T72; real DualShock / DS34 responsiveness is **Unknown (verify on hardware)** |
+| `mc0:`/`mc1:/SYS-CONF/IPCONFIG.DAT` fallback, blank UDPFS gateway (`0.0.0.0`), and `ipconfig_inherited.txt` marker | PASS (host only) | `tools/host_harness.py` T74-T75 and `tools/test_udpfs_config_runtime.py`; real MC0/MC1 UDPFS, Ember, SMB, and updater flows are **Unknown (verify on hardware)** |
+
 ## Ember core development test gate (2026-10-13)
 
 The new Ember integration is not part of the official 1.2.3 binary.

@@ -2570,6 +2570,9 @@ UI = {
       on_confirm = nil;
       row = 1;
       col = 1;
+      anchor_x = nil;
+      _geom_cache = {};
+      _colors = nil;
       upper = false;
       cursor = 0;
       max_len = 120;
@@ -2684,6 +2687,7 @@ UI = {
         -- R3Z3N review.
         UI.PathEditor.row = 2
         UI.PathEditor.col = 1
+        UI.PathEditor.anchor_x = nil
         UI.PathEditor.upper = true
         UI.PathEditor.cursor = string.len(UI.PathEditor.value or "")
         UI.PathEditor.pressed_row = 0
@@ -2692,17 +2696,24 @@ UI = {
         UI.PathEditor.initial = UI.PathEditor.value   -- for the circle discard-confirm
         UI.PathEditor.discard_until = 0
         UI.PathEditor.layout_key = UI.PathEditor._NormalizeLayout(UI.KeyboardLayoutDraft or (type(PLDR) == "table" and PLDR.KEYBOARD_LAYOUT) or "QWERTY")
+        if type(UI.Pad) == "table" and type(UI.Pad.ResetLatch) == "function" then
+          UI.Pad.ResetLatch()
+        end
       end;
       Close = function ()
         UI.PathEditor.active = false
         UI.PathEditor.title = ""
         UI.PathEditor.on_confirm = nil
+        UI.PathEditor.anchor_x = nil
         UI.PathEditor.cursor = 0
         UI.PathEditor.pressed_row = 0
         UI.PathEditor.pressed_col = 0
         UI.PathEditor.pressed_until = 0
         UI.PathEditor.initial = nil
         UI.PathEditor.discard_until = 0
+        if type(UI.Pad) == "table" and type(UI.Pad.ResetLatch) == "function" then
+          UI.Pad.ResetLatch()
+        end
       end;
       _NowMs = function ()
         -- Timer.getTime() is raw clock() ticks = MICROSECONDS on PS2 (CLOCKS_PER_SEC=1e6),
@@ -2748,6 +2759,37 @@ UI = {
         if key == "BACK" or key == "DONE" then return 84 end
         if key == "DEL" or key == "CLR" then return 54 end
         return 38
+      end;
+      _GetLayoutGeometry = function (layout_key)
+        local key = UI.PathEditor._NormalizeLayout(layout_key or UI.PathEditor.layout_key)
+        local cached = UI.PathEditor._geom_cache[key]
+        if cached ~= nil then return cached end
+        local rows = UI.PathEditor.layouts[key] or UI.PathEditor.layouts.ABC
+        local key_gap = 6
+        local geom = {}
+        for r = 1, #rows do
+          local row = rows[r]
+          local row_w = 0
+          for c = 1, #row do
+            row_w = row_w + UI.PathEditor._KeyWidth(row[c])
+            if c < #row then row_w = row_w + key_gap end
+          end
+          local keys = {}
+          local cursor_x = 0
+          for c = 1, #row do
+            local w = UI.PathEditor._KeyWidth(row[c])
+            keys[c] = {
+              key = row[c],
+              w = w,
+              rel_x = cursor_x,
+              center_x = cursor_x + (w / 2) - (row_w / 2),
+            }
+            cursor_x = cursor_x + w + key_gap
+          end
+          geom[r] = { row_w = row_w, keys = keys }
+        end
+        UI.PathEditor._geom_cache[key] = geom
+        return geom
       end;
       _DisplayKey = function (key)
         if key == nil then return "" end
@@ -2903,23 +2945,54 @@ UI = {
           UI.PathEditor._FlashKey("DEL")
         end
 
-        local rows = UI.PathEditor._CurrentRows()
-        local max_rows = #rows
+        local geom = UI.PathEditor._GetLayoutGeometry(UI.PathEditor.layout_key)
+        local max_rows = #geom
+        local function move_row(delta)
+          local old_row = UI.PathEditor.row
+          local cur_row_geom = geom[old_row]
+          if UI.PathEditor.anchor_x == nil and cur_row_geom ~= nil then
+            local cur_key = cur_row_geom.keys[UI.PathEditor.col]
+            if cur_key ~= nil then
+              UI.PathEditor.anchor_x = cur_key.center_x
+            end
+          end
+          local new_row = CLAMP(old_row + delta, 1, max_rows)
+          if new_row == old_row then return end
+          UI.PathEditor.row = new_row
+          local target_keys = geom[new_row] and geom[new_row].keys or nil
+          if target_keys == nil or #target_keys == 0 then
+            UI.PathEditor.col = 1
+            return
+          end
+          local anchor = UI.PathEditor.anchor_x
+          if anchor == nil then
+            UI.PathEditor.col = CLAMP(UI.PathEditor.col, 1, #target_keys)
+            return
+          end
+          local best_col = 1
+          local best_dist = math.abs(target_keys[1].center_x - anchor)
+          for c = 2, #target_keys do
+            local dist = math.abs(target_keys[c].center_x - anchor)
+            if dist < best_dist - 0.001
+               or (math.abs(dist - best_dist) <= 0.001 and math.abs(c - UI.PathEditor.col) < math.abs(best_col - UI.PathEditor.col)) then
+              best_dist = dist
+              best_col = c
+            end
+          end
+          UI.PathEditor.col = best_col
+        end
         if UI.Pad.Events.NAV_UP then
-          UI.PathEditor.row = CLAMP(UI.PathEditor.row - 1, 1, max_rows)
-          local row_size = UI.PathEditor._RowSize(UI.PathEditor.row)
-          UI.PathEditor.col = CLAMP(UI.PathEditor.col, 1, row_size)
+          move_row(-1)
         end
         if UI.Pad.Events.NAV_DOWN then
-          UI.PathEditor.row = CLAMP(UI.PathEditor.row + 1, 1, max_rows)
-          local row_size = UI.PathEditor._RowSize(UI.PathEditor.row)
-          UI.PathEditor.col = CLAMP(UI.PathEditor.col, 1, row_size)
+          move_row(1)
         end
         if UI.Pad.Events.NAV_LEFT then
           UI.PathEditor.col = UI.PathEditor.col - 1
           if UI.PathEditor.col < 1 then
             UI.PathEditor.col = UI.PathEditor._RowSize(UI.PathEditor.row)
           end
+          UI.PathEditor.anchor_x = nil
         end
         if UI.Pad.Events.NAV_RIGHT then
           UI.PathEditor.col = UI.PathEditor.col + 1
@@ -2927,6 +3000,7 @@ UI = {
           if UI.PathEditor.col > row_size then
             UI.PathEditor.col = 1
           end
+          UI.PathEditor.anchor_x = nil
         end
 
         local function confirm_value()
@@ -2974,6 +3048,24 @@ UI = {
       end;
       Draw = function ()
         if not UI.PathEditor.active then return end
+        if UI.PathEditor._colors == nil then
+          UI.PathEditor._colors = {
+            backdrop = Color.new(6, 10, 20, 224),
+            input_border = Color.new(18, 28, 56, 128),
+            input_fill = Color.new(4, 6, 14, 128),
+            input_text = Color.new(150, 205, 255, 128),
+            key_border = Color.new(32, 54, 90, 128),
+            key_fill = Color.new(14, 20, 38, 128),
+            key_sheen = Color.new(70, 100, 150, 96),
+            sel_border = Color.new(90, 170, 255, 128),
+            sel_fill = Color.new(30, 64, 118, 128),
+            sel_text = Color.new(180, 220, 255, 128),
+            press_border = Color.new(120, 210, 255, 128),
+            press_fill = Color.new(54, 118, 180, 128),
+            press_text = Color.new(200, 230, 255, 128),
+          }
+        end
+        local col = UI.PathEditor._colors
         local box_w = math.min(UI.SCR.X - 48, 560)
         local box_h = math.min(UI.SCR.Y - 32, 352)
         local box_x = math.floor((UI.SCR.X - box_w) / 2)
@@ -2982,65 +3074,297 @@ UI = {
         local input_y = box_y + 30
         local input_w = box_w - 36
         local input_h = 34
-        Graphics.drawRect(0, 0, UI.SCR.X, UI.SCR.Y, Color.new(6, 10, 20, 224))
-        Graphics.drawRect(box_x, box_y, box_w, box_h, Color.new(6, 10, 20, 224))
-        Graphics.drawRect(input_x, input_y, input_w, input_h, Color.new(18, 28, 56, 128))
-        Graphics.drawRect(input_x + 1, input_y + 1, input_w - 2, input_h - 2, Color.new(4, 6, 14, 128))
+        Graphics.drawRect(0, 0, UI.SCR.X, UI.SCR.Y, col.backdrop)
+        Graphics.drawRect(box_x, box_y, box_w, box_h, col.backdrop)
+        Graphics.drawRect(input_x, input_y, input_w, input_h, col.input_border)
+        Graphics.drawRect(input_x + 1, input_y + 1, input_w - 2, input_h - 2, col.input_fill)
 
         Font.ftPrint(BFONT, UI.SCR.X_MID, box_y + 8, 8, UI.SCR.X, 16, PLDR.L(UI.PathEditor.title), UI.CCOL.YELLOW)
-        Font.ftPrint(SFONT, input_x + 10, input_y + 10, 0, input_w - 20, 16, UI.PathEditor._BuildVisibleValue(46), Color.new(150, 205, 255, 128))
+        Font.ftPrint(SFONT, input_x + 10, input_y + 10, 0, input_w - 20, 16, UI.PathEditor._BuildVisibleValue(46), col.input_text)
         -- The label names the state R2 SWITCHES TO, not the current one
         -- (R3Z3N: "tell people what you would change to, not what you are on").
         local mode_label = UI.PathEditor.upper and PLDR.L("Case/Symbols: lower  (R2)") or PLDR.L("Case/Symbols: UPPER  (R2)")
         local info_label = mode_label.."   "..PLDR.L("Cursor: L1 / R1")
         Font.ftPrint(SFONT, input_x + 2, input_y + input_h + 10, 0, input_w - 4, 16, info_label, UI.CCOL.GREY)
 
+        local can_poll = type(UI.Pad) == "table" and type(UI.Pad.Poll) == "function"
+        if can_poll then UI.Pad.Poll() end
+
         local key_h = 24
         local key_gap = 6
         -- (The in-keyboard layout strip is gone -- the Settings page's Keyboard
         -- Layout row is the one chooser. The grid starts where the strip sat.)
         local start_y = input_y + input_h + 30
-        local rows = UI.PathEditor._CurrentRows()
-        for r = 1, #rows do
-          local row = rows[r]
-          local row_w = 0
-          for c = 1, #row do
-            row_w = row_w + UI.PathEditor._KeyWidth(row[c])
-            if c < #row then
-              row_w = row_w + key_gap
-            end
-          end
-          local row_x = math.floor(box_x + ((box_w - row_w) / 2))
-          local cursor_x = row_x
-          for c = 1, #row do
-            local key = row[c]
-            local key_w = UI.PathEditor._KeyWidth(key)
-            local x = cursor_x
-            local y = start_y + ((r - 1) * (key_h + key_gap))
-            local text_y = y + 3
+        local geom = UI.PathEditor._GetLayoutGeometry(UI.PathEditor.layout_key)
+        for r = 1, #geom do
+          local row_geom = geom[r]
+          local row_x = math.floor(box_x + ((box_w - row_geom.row_w) / 2))
+          local y = start_y + ((r - 1) * (key_h + key_gap))
+          local text_y = y + 3
+          local keys = row_geom.keys
+          for c = 1, #keys do
+            local entry = keys[c]
+            local key = entry.key
+            local key_w = entry.w
+            local x = row_x + entry.rel_x
             local text_x = Round(x + (key_w / 2))
-            local text_w = key_w
             local selected = (UI.PathEditor.row == r and UI.PathEditor.col == c)
             local pressed = UI.PathEditor._IsPressed(r, c)
-            local border = Color.new(32, 54, 90, 128)
-            local fill = Color.new(14, 20, 38, 128)
+            local border = col.key_border
+            local fill = col.key_fill
             local text_color = UI.CCOL.GREY
             if pressed then
-              border = Color.new(120, 210, 255, 128)
-              fill = Color.new(54, 118, 180, 128)
-              text_color = Color.new(200, 230, 255, 128)
+              border = col.press_border
+              fill = col.press_fill
+              text_color = col.press_text
             elseif selected then
-              border = Color.new(90, 170, 255, 128)
-              fill = Color.new(30, 64, 118, 128)
-              text_color = Color.new(180, 220, 255, 128)
+              border = col.sel_border
+              fill = col.sel_fill
+              text_color = col.sel_text
             end
             Graphics.drawRect(x, y, key_w, key_h, border)
             Graphics.drawRect(x + 1, y + 1, key_w - 2, key_h - 2, fill)
-            Graphics.drawRect(x + 1, y + 1, key_w - 2, 1, Color.new(70, 100, 150, 96))
-            Font.ftPrint(SFONT, text_x, text_y, 8, text_w, 16, UI.PathEditor._DisplayKey(key), text_color)
-            cursor_x = x + key_w + key_gap
+            Graphics.drawRect(x + 1, y + 1, key_w - 2, 1, col.key_sheen)
+            Font.ftPrint(SFONT, text_x, text_y, 8, key_w, 16, UI.PathEditor._DisplayKey(key), text_color)
           end
+          if r == 3 and can_poll then UI.Pad.Poll() end
         end
+        if can_poll then UI.Pad.Poll() end
+      end;
+    };
+    AddressEditor = {
+      active = false;
+      title = "";
+      initial = "";
+      octets = {0, 0, 0, 0};
+      sel = 1;
+      is_mask = false;
+      cleared = false;
+      edited = false;
+      shared_value = "";
+      show_ipconfig_hint = false;
+      discard_until = 0;
+      on_confirm = nil;
+      _colors = nil;
+      MASK_VALUES = { 0, 128, 192, 224, 240, 248, 252, 254, 255 };
+      _ParseOctets = function (str)
+        local a, b, c, d = tostring(str or ""):match("^(%d+)%.(%d+)%.(%d+)%.(%d+)$")
+        if a == nil then return nil end
+        local parts = { a, b, c, d }
+        local out = {}
+        for i = 1, 4 do
+          if #parts[i] > 3 then return nil end
+          local n = tonumber(parts[i])
+          if n == nil or n < 0 or n > 255 then return nil end
+          out[i] = n
+        end
+        return out
+      end;
+      _CurrentValue = function ()
+        if UI.AddressEditor.cleared then return "" end
+        local o = UI.AddressEditor.octets
+        return string.format("%d.%d.%d.%d", o[1] or 0, o[2] or 0, o[3] or 0, o[4] or 0)
+      end;
+      _NowMs = function ()
+        if UI.Pad ~= nil and UI.Pad.Timer ~= nil then
+          return (tonumber(Timer.getTime(UI.Pad.Timer)) or 0) / 1000
+        end
+        return 0
+      end;
+      _StepOctet = function (delta)
+        UI.AddressEditor.cleared = false
+        UI.AddressEditor.edited = true
+        local idx_sel = UI.AddressEditor.sel
+        if UI.AddressEditor.is_mask then
+          local vals = UI.AddressEditor.MASK_VALUES
+          local cur = tonumber(UI.AddressEditor.octets[idx_sel]) or 0
+          local idx = nil
+          for i = 1, #vals do
+            if vals[i] == cur then idx = i; break end
+          end
+          if idx ~= nil then
+            local step = (delta > 0) and 1 or -1
+            idx = ((idx - 1 + step) % #vals) + 1
+            UI.AddressEditor.octets[idx_sel] = vals[idx]
+          elseif delta > 0 then
+            local picked = vals[1]
+            for i = 1, #vals do
+              if vals[i] > cur then picked = vals[i]; break end
+            end
+            UI.AddressEditor.octets[idx_sel] = picked
+          else
+            local picked = vals[#vals]
+            for i = #vals, 1, -1 do
+              if vals[i] < cur then picked = vals[i]; break end
+            end
+            UI.AddressEditor.octets[idx_sel] = picked
+          end
+        else
+          local cur = tonumber(UI.AddressEditor.octets[idx_sel]) or 0
+          UI.AddressEditor.octets[idx_sel] = (cur + delta) % 256
+        end
+      end;
+      Open = function (title, initial, on_confirm, opts)
+        UI.AddressEditor.active = true
+        UI.AddressEditor.title = tostring(title or "")
+        UI.AddressEditor.initial = tostring(initial or "")
+        UI.AddressEditor.on_confirm = on_confirm
+        UI.AddressEditor.sel = 1
+        UI.AddressEditor.edited = false
+        UI.AddressEditor.cleared = false
+        UI.AddressEditor.discard_until = 0
+        UI.AddressEditor.is_mask = (type(opts) == "table" and opts.is_mask == true)
+        UI.AddressEditor.shared_value = tostring((type(opts) == "table" and opts.shared_value) or "")
+        UI.AddressEditor.show_ipconfig_hint = (type(opts) == "table" and opts.show_ipconfig_hint == true)
+        local seed = UI.AddressEditor._ParseOctets(UI.AddressEditor.initial)
+          or UI.AddressEditor._ParseOctets(UI.AddressEditor.shared_value)
+          or (type(opts) == "table" and type(opts.fallback_octets) == "table" and opts.fallback_octets)
+          or { 192, 168, 1, 10 }
+        UI.AddressEditor.octets = {
+          tonumber(seed[1]) or 0,
+          tonumber(seed[2]) or 0,
+          tonumber(seed[3]) or 0,
+          tonumber(seed[4]) or 0,
+        }
+        if type(UI.Pad) == "table" and type(UI.Pad.ResetLatch) == "function" then
+          UI.Pad.ResetLatch()
+        end
+      end;
+      Close = function ()
+        UI.AddressEditor.active = false
+        UI.AddressEditor.title = ""
+        UI.AddressEditor.on_confirm = nil
+        UI.AddressEditor.edited = false
+        UI.AddressEditor.cleared = false
+        UI.AddressEditor.discard_until = 0
+        if type(UI.Pad) == "table" and type(UI.Pad.ResetLatch) == "function" then
+          UI.Pad.ResetLatch()
+        end
+      end;
+      HandleInput = function ()
+        if not UI.AddressEditor.active then return end
+        if UI.Pad.Events.BACK then
+          local changed = UI.AddressEditor.edited and (UI.AddressEditor._CurrentValue() ~= UI.AddressEditor.initial)
+          if not changed or UI.AddressEditor._NowMs() < (UI.AddressEditor.discard_until or 0) then
+            UI.AddressEditor.Close()
+          else
+            UI.AddressEditor.discard_until = UI.AddressEditor._NowMs() + 1500
+            if type(UI.Notif_queue) == "table" then
+              local msg = UI.ConfirmSwapped()
+                and "Press CROSS again to discard what you typed"
+                or "Press CIRCLE again to discard what you typed"
+              UI.Notif_queue.add(msg, "warn", 0)
+            end
+          end
+          return
+        end
+        if UI.Pad.Events.NAV_LEFT then
+          UI.AddressEditor.sel = ((UI.AddressEditor.sel - 2) % 4) + 1
+        end
+        if UI.Pad.Events.NAV_RIGHT then
+          UI.AddressEditor.sel = (UI.AddressEditor.sel % 4) + 1
+        end
+        if UI.Pad.Events.NAV_UP then
+          UI.AddressEditor._StepOctet(1)
+        end
+        if UI.Pad.Events.NAV_DOWN then
+          UI.AddressEditor._StepOctet(-1)
+        end
+        if UI.Pad.Events.L1 then
+          UI.AddressEditor._StepOctet(UI.AddressEditor.is_mask and -1 or -10)
+        end
+        if UI.Pad.Events.R1 then
+          UI.AddressEditor._StepOctet(UI.AddressEditor.is_mask and 1 or 10)
+        end
+        if UI.Pad.Events.SQUARE then
+          UI.AddressEditor.cleared = true
+          UI.AddressEditor.edited = (UI.AddressEditor.initial ~= "")
+        end
+        if UI.Pad.Events.CONFIRM or UI.Pad.Events.START then
+          local cb = UI.AddressEditor.on_confirm
+          local val = UI.AddressEditor._CurrentValue()
+          UI.AddressEditor.Close()
+          if cb ~= nil then
+            cb(val)
+          end
+          return
+        end
+      end;
+      Draw = function ()
+        if not UI.AddressEditor.active then return end
+        if UI.AddressEditor._colors == nil then
+          UI.AddressEditor._colors = {
+            backdrop = Color.new(6, 10, 20, 224),
+            panel_border = Color.new(45, 75, 125, 140),
+            panel_fill = Color.new(10, 16, 30, 232),
+            cell_border = Color.new(32, 54, 90, 128),
+            cell_fill = Color.new(14, 20, 38, 128),
+            cell_sheen = Color.new(70, 100, 150, 96),
+            sel_border = Color.new(90, 170, 255, 128),
+            sel_fill = Color.new(30, 64, 118, 128),
+            sel_text = Color.new(190, 228, 255, 128),
+            dim_text = Color.new(110, 120, 140, 128),
+          }
+        end
+        local col = UI.AddressEditor._colors
+        local box_w = math.min(UI.SCR.X - 48, 460)
+        local box_h = 224
+        local box_x = math.floor((UI.SCR.X - box_w) / 2)
+        local box_y = math.floor((UI.SCR.Y - box_h) / 2)
+
+        Graphics.drawRect(0, 0, UI.SCR.X, UI.SCR.Y, col.backdrop)
+        Graphics.drawRect(box_x, box_y, box_w, box_h, col.panel_border)
+        Graphics.drawRect(box_x + 1, box_y + 1, box_w - 2, box_h - 2, col.panel_fill)
+        Font.ftPrint(BFONT, UI.SCR.X_MID, box_y + 14, 8, box_w - 24, 16, PLDR.L(UI.AddressEditor.title), UI.CCOL.YELLOW)
+
+        local cell_w = 72
+        local cell_h = 44
+        local dot_gap = 22
+        local total_w = (cell_w * 4) + (dot_gap * 3)
+        local start_x = math.floor(box_x + ((box_w - total_w) / 2))
+        local cell_y = box_y + 68
+        local can_poll = type(UI.Pad) == "table" and type(UI.Pad.Poll) == "function"
+
+        for i = 1, 4 do
+          local cx = start_x + ((i - 1) * (cell_w + dot_gap))
+          local mid_x = Round(cx + (cell_w / 2))
+          local selected = (not UI.AddressEditor.cleared) and (UI.AddressEditor.sel == i)
+          local border = selected and col.sel_border or col.cell_border
+          local fill = selected and col.sel_fill or col.cell_fill
+          local txt_col = UI.AddressEditor.cleared and col.dim_text or (selected and col.sel_text or UI.CCOL.GREY)
+          Graphics.drawRect(cx, cell_y, cell_w, cell_h, border)
+          Graphics.drawRect(cx + 1, cell_y + 1, cell_w - 2, cell_h - 2, fill)
+          Graphics.drawRect(cx + 1, cell_y + 1, cell_w - 2, 1, col.cell_sheen)
+          local val_str = UI.AddressEditor.cleared and "---" or string.format("%d", UI.AddressEditor.octets[i] or 0)
+          Font.ftPrint(BFONT, mid_x, cell_y + 13, 8, cell_w, 16, val_str, txt_col)
+          if selected then
+            Font.ftPrint(SFONT, mid_x, cell_y - 18, 8, cell_w, 16, "^", col.sel_text)
+            Font.ftPrint(SFONT, mid_x, cell_y + cell_h + 4, 8, cell_w, 16, "v", col.sel_text)
+          end
+          if i < 4 then
+            Font.ftPrint(BFONT, Round(cx + cell_w + (dot_gap / 2)), cell_y + 14, 8, dot_gap, 16, ".", UI.CCOL.GREY)
+          end
+          if i == 2 and can_poll then UI.Pad.Poll() end
+        end
+
+        if UI.AddressEditor.cleared then
+          local cleared_note
+          if UI.AddressEditor.show_ipconfig_hint and UI.AddressEditor.shared_value ~= "" then
+            cleared_note = UI.AddressEditor.shared_value.." (IPCONFIG.DAT)"
+          else
+            cleared_note = PLDR.L("(not set)")
+          end
+          Font.ftPrint(SFONT, UI.SCR.X_MID, cell_y + cell_h + 10, 8, box_w - 24, 16, cleared_note, col.sel_text)
+        end
+
+        local controls_hint = UI.AddressEditor.is_mask
+          and PLDR.L("Left/Right: select   Up/Down: change")
+          or PLDR.L("Left/Right: select   Up/Down: +/-1   L1/R1: +/-10")
+        Font.ftPrint(SFONT, UI.SCR.X_MID, box_y + box_h - 52, 8, box_w - 24, 16, controls_hint, UI.CCOL.GREY)
+        if UI.AddressEditor.show_ipconfig_hint then
+          Font.ftPrint(SFONT, UI.SCR.X_MID, box_y + box_h - 30, 8, box_w - 24, 16, PLDR.L("Blank uses mc0:/SYS-CONF/IPCONFIG.DAT"), col.dim_text)
+        end
+        if can_poll then UI.Pad.Poll() end
       end;
     };
     Transition = {
@@ -4401,6 +4725,38 @@ UI = {
     ProfileQuery = {
       lastopt = 1;
       Play = function ()
+        if (type(UI.AddressEditor) == "table" and UI.AddressEditor.active) or UI.PathEditor.active then
+          Input_GetEvent()
+          if type(UI.AddressEditor) == "table" and UI.AddressEditor.active then
+            UI.AddressEditor.HandleInput()
+            if UI.AddressEditor.active then
+              UI.AddressEditor.Draw()
+              local labels, order = UI.Footer.ResolveLegend({
+                order = UI.Footer.order,
+                order_id = "address_editor",
+                circle = UI.Footer.labels.circle_other,
+                cross = "Save",
+                square = "Clear",
+              })
+              UI.Footer.Draw(labels, order)
+            end
+          elseif UI.PathEditor.active then
+            UI.PathEditor.HandleInput()
+            if UI.PathEditor.active then
+              UI.PathEditor.Draw()
+              local labels, order = UI.Footer.ResolveLegend({
+                order = UI.Footer.order_keyboard,
+                order_id = "keyboard",
+                circle = UI.Footer.labels.circle_other,
+                cross = UI.Footer.labels.cross_confirm,
+                square = UI.Footer.labels.square_backspace,
+                start = "Save",
+              })
+              UI.Footer.Draw(labels, order)
+            end
+          end
+          return
+        end
         local layout = UI.LAYOUT
         Font.ftPrint(LFONT, UI.SCR.X_MID, layout.TITLE_Y, 8, UI.SCR.X, 16, PLDR.L("Settings"), UI.CCOL.GREY)
 
@@ -5968,20 +6324,6 @@ UI = {
         end
 
         Input_GetEvent()
-        if UI.PathEditor.active then
-          UI.PathEditor.HandleInput()
-          UI.PathEditor.Draw()
-          local labels, order = UI.Footer.ResolveLegend({
-            order = UI.Footer.order_keyboard,
-            order_id = "keyboard",
-            circle = UI.Footer.labels.circle_other,
-            cross = UI.Footer.labels.cross_confirm,
-            square = UI.Footer.labels.square_backspace,
-            start = "Save",
-          })
-          UI.Footer.Draw(labels, order)
-          return
-        end
         if UI.HandleGlobalInput(false) then return end
 
         if UI.Pad.Events.NAV_UP   then MoveFocus(-1) end
@@ -6666,6 +7008,9 @@ UI = {
     Pad = {
       OLDPAD = 0;
       GPAD = 0;
+      PolledPad = 0;
+      LatchedPress = 0;
+      PolledSinceListen = false;
       Timer = nil;
       Events = {
         NAV_UP = false,
@@ -6694,13 +7039,35 @@ UI = {
       NavEventTimer = nil;
       NavEventLast = 0;
       NavEventCount = 0;
+      ResetLatch = function ()
+        UI.Pad.LatchedPress = 0
+        UI.Pad.PolledSinceListen = false
+        UI.Pad.PolledPad = (type(UI.Pad.GPAD) == "number") and UI.Pad.GPAD or 0
+      end;
+      Poll = function ()
+        if type(Pads) ~= "table" or type(Pads.get) ~= "function" then return end
+        local raw = Pads.get()
+        if type(raw) ~= "number" then return end
+        local prev = UI.Pad.PolledPad or 0
+        UI.Pad.LatchedPress = (UI.Pad.LatchedPress or 0) | (raw & ~prev)
+        UI.Pad.PolledPad = raw
+        UI.Pad.PolledSinceListen = true
+      end;
       Listen = function ()
         if UI.Pad.Timer == nil then
           UI.Pad.Timer = Timer.new()
         end
         UI.Pad.OLDPAD = UI.Pad.GPAD
-        UI.Pad.GPAD = Pads.get()
+        local raw_pad = Pads.get()
+        UI.Pad.GPAD = raw_pad
         GPAD = UI.Pad.GPAD
+        local latched = UI.Pad.LatchedPress or 0
+        if UI.Pad.PolledSinceListen == true and type(raw_pad) == "number" then
+          latched = latched | (raw_pad & ~(UI.Pad.PolledPad or 0))
+        end
+        UI.Pad.LatchedPress = 0
+        UI.Pad.PolledSinceListen = false
+        UI.Pad.PolledPad = (type(raw_pad) == "number") and raw_pad or 0
         -- OPL-style: fold the LEFT ANALOG STICK into the d-pad direction bits so
         -- stick navigation runs through the exact same edge + auto-repeat path as
         -- the d-pad (OPL pad.c readPad does this) -- smooth item-by-item, no separate
@@ -6764,7 +7131,7 @@ UI = {
           UI.Pad.StickH = 0
         end
 
-        local pressed = UI.Pad.GPAD & ~UI.Pad.OLDPAD
+        local pressed = (UI.Pad.GPAD & ~UI.Pad.OLDPAD) | latched
         local released = ~UI.Pad.GPAD & UI.Pad.OLDPAD
 
         UI.Pad.Queue = {}
@@ -6836,9 +7203,24 @@ UI = {
         -- carousel). Cadence keeps the OPL intent: ~0.6s initial delay then ~0.2s repeat,
         -- derived from the video mode (PAL 50Hz / NTSC 60Hz).
         local nav_fps = ((UI.SCR.Y or 448) >= 512) and 50 or 60
-        local NAV_DELAY_FRAMES = math.ceil(nav_fps * 0.6)   -- frames before the 1st repeat
-        local NAV_RATE_FRAMES  = math.ceil(nav_fps * 0.2)   -- frames between repeats (~5/s)
-        local function resolve_nav(dir, is_down, repeatable)
+        local addr_active = (type(UI.AddressEditor) == "table" and UI.AddressEditor.active == true)
+        local editor_active = addr_active or (type(UI.PathEditor) == "table" and UI.PathEditor.active == true)
+        local NAV_DELAY_FRAMES = math.ceil(nav_fps * (editor_active and 0.3 or 0.6))
+        local NAV_RATE_FRAMES  = math.ceil(nav_fps * (editor_active and 0.1 or 0.2))
+        local h_repeatable = editor_active
+        local v_accel = addr_active and (UI.AddressEditor.is_mask ~= true)
+        local function resolve_nav(dir, is_down, repeatable, latched_press, accel)
+          if latched_press == true then
+            if is_down then
+              UI.Pad.NavHeld[dir] = true
+              UI.Pad.NavNeutral[dir] = false
+            else
+              UI.Pad.NavHeld[dir] = false
+              UI.Pad.NavNeutral[dir] = true
+            end
+            UI.Pad.NavHoldFrames[dir] = 0
+            return true
+          end
           if not is_down then
             if UI.Pad.NavHeld[dir] == true then UI.Pad.NavNeutral[dir] = true end
             UI.Pad.NavHeld[dir] = false
@@ -6855,17 +7237,19 @@ UI = {
           if repeatable and was_held then
             local f = (UI.Pad.NavHoldFrames[dir] or 0) + 1
             UI.Pad.NavHoldFrames[dir] = f
-            if f >= NAV_DELAY_FRAMES and ((f - NAV_DELAY_FRAMES) % NAV_RATE_FRAMES) == 0 then
+            if accel and f >= nav_fps then
+              if ((f - nav_fps) % 2) == 0 then return true end
+            elseif f >= NAV_DELAY_FRAMES and ((f - NAV_DELAY_FRAMES) % NAV_RATE_FRAMES) == 0 then
               return true
             end
           end
           return false
         end
 
-        if resolve_nav("UP", ((UI.Pad.GPAD & PAD_UP) ~= 0), true) then emit_nav("NAV_UP") end
-        if resolve_nav("DOWN", ((UI.Pad.GPAD & PAD_DOWN) ~= 0), true) then emit_nav("NAV_DOWN") end
-        if resolve_nav("LEFT", ((UI.Pad.GPAD & PAD_LEFT) ~= 0), false) then emit_nav("NAV_LEFT") end
-        if resolve_nav("RIGHT", ((UI.Pad.GPAD & PAD_RIGHT) ~= 0), false) then emit_nav("NAV_RIGHT") end
+        if resolve_nav("UP", ((UI.Pad.GPAD & PAD_UP) ~= 0), true, (latched & PAD_UP) ~= 0, v_accel) then emit_nav("NAV_UP") end
+        if resolve_nav("DOWN", ((UI.Pad.GPAD & PAD_DOWN) ~= 0), true, (latched & PAD_DOWN) ~= 0, v_accel) then emit_nav("NAV_DOWN") end
+        if resolve_nav("LEFT", ((UI.Pad.GPAD & PAD_LEFT) ~= 0), h_repeatable, (latched & PAD_LEFT) ~= 0, false) then emit_nav("NAV_LEFT") end
+        if resolve_nav("RIGHT", ((UI.Pad.GPAD & PAD_RIGHT) ~= 0), h_repeatable, (latched & PAD_RIGHT) ~= 0, false) then emit_nav("NAV_RIGHT") end
 
         if UI.InputConfig.DEBUG_INPUT_LOG then
           if UI.Pad.DebugPadTimer == nil then
@@ -7618,6 +8002,40 @@ function UI.SmbFieldDirty(key)
   local cur = (type(PLDR) == "table" and type(PLDR.SMB) == "table") and PLDR.SMB[key] or nil
   return tostring(d[key]) ~= tostring(cur)
 end
+function UI.SmbSharedNet()
+  if UI._SharedNetChecked ~= true then
+    UI._SharedNetChecked = true
+    UI._SharedNetCfg = nil
+    UI._SharedNetPath = nil
+    if type(PLDR) == "table" and type(PLDR.SharedNetConfig) == "function" then
+      local ok, cfg, path = pcall(PLDR.SharedNetConfig)
+      if ok then
+        UI._SharedNetCfg, UI._SharedNetPath = cfg, path
+      end
+    end
+  end
+  return UI._SharedNetCfg, UI._SharedNetPath
+end
+function UI._SmbFallbackOctets(field_key, draft, shared)
+  if field_key == "NETMASK" then
+    return { 255, 255, 255, 0 }
+  end
+  local last = (field_key == "GATEWAY") and 1 or ((field_key == "SERVER") and 100 or 10)
+  local candidates = {
+    draft and draft.PS2_IP,
+    draft and draft.GATEWAY,
+    draft and draft.SERVER,
+    shared and shared.PS2_IP,
+    shared and shared.GATEWAY,
+  }
+  for i = 1, 5 do
+    local parsed = UI.AddressEditor._ParseOctets(candidates[i])
+    if parsed ~= nil then
+      return { parsed[1], parsed[2], parsed[3], last }
+    end
+  end
+  return { 192, 168, 1, last }
+end
 function UI.SmbFieldDisplay(field)
   local d = UI.SmbEnsureDraft()
   local v = d[field.key]
@@ -7639,6 +8057,12 @@ function UI.SmbFieldDisplay(field)
       -- There is no cwd on an SMB share and nothing is auto-detected: blank means
       -- the share ROOT, and POPS/ is always appended (browse root = <share>/POPS).
       if field.key == "PATH" then return "(share root)" end
+      if d.DHCP ~= true and (field.key == "PS2_IP" or field.key == "NETMASK" or field.key == "GATEWAY") then
+        local shared = UI.SmbSharedNet()
+        if type(shared) == "table" and type(shared[field.key]) == "string" and shared[field.key] ~= "" then
+          return shared[field.key].." (IPCONFIG.DAT)"
+        end
+      end
       return "(not set)"
     end
     return _SmbTruncMiddle(s, 38)
@@ -7671,26 +8095,40 @@ function UI.SmbFieldOpenEditor(field)
   local field_label = PLDR.L(UI._SMB_LABELS[field.key] or field.key)
   local fmt_ok, fmt_title = pcall(string.format, PLDR.L("Edit %s"), field_label)
   local title = fmt_ok and fmt_title or (PLDR.L("Edit").." "..field_label)
-  if type(UI.PathEditor) == "table" and type(UI.PathEditor.Open) == "function" then
-    UI.PathEditor.Open(title, tostring(d[field.key] or ""), function(value)
-      local dd = UI.SmbEnsureDraft()
-      local typed = string.gsub(tostring(value or ""), "[\r\n]", "")
-      -- Sanitize NOW (trim + PORT/IP shape validation) so the row immediately
-      -- shows what the connect path and SMBCONFIG.DAT will actually use -- and
-      -- TELL the user when their input was rejected, instead of silently
-      -- substituting at commit time and leaving a mysteriously reset field.
-      local cleaned = typed
-      if type(PLDR) == "table" and type(PLDR.SmbSanitize) == "function" then
-        cleaned = PLDR.SmbSanitize(field, typed)
-      end
-      if tostring(cleaned) ~= typed and type(UI.Notif_queue) == "table" then
-        -- Covers both a rejected shape (falls to the field default) and a
-        -- whitespace trim -- either way the user sees the value actually kept.
-        UI.Notif_queue.add(PLDR.L(UI._SMB_LABELS[field.key] or field.key).." "..PLDR.L("adjusted -- using").." \""..tostring(cleaned).."\"", "warn")
-      end
-      dd[field.key] = cleaned
-      UI.SmbDirty = true
-    end)
+  local raw_val = tostring(d[field.key] or "")
+  local function on_confirm(value)
+    local dd = UI.SmbEnsureDraft()
+    local typed = string.gsub(tostring(value or ""), "[\r\n]", "")
+    -- Sanitize NOW (trim + PORT/IP shape validation) so the row immediately
+    -- shows what the connect path and SMBCONFIG.DAT will actually use -- and
+    -- TELL the user when their input was rejected, instead of silently
+    -- substituting at commit time and leaving a mysteriously reset field.
+    local cleaned = typed
+    if type(PLDR) == "table" and type(PLDR.SmbSanitize) == "function" then
+      cleaned = PLDR.SmbSanitize(field, typed)
+    end
+    if tostring(cleaned) ~= typed and type(UI.Notif_queue) == "table" then
+      -- Covers both a rejected shape (falls to the field default) and a
+      -- whitespace trim -- either way the user sees the value actually kept.
+      UI.Notif_queue.add(PLDR.L(UI._SMB_LABELS[field.key] or field.key).." "..PLDR.L("adjusted -- using").." \""..tostring(cleaned).."\"", "warn")
+    end
+    dd[field.key] = cleaned
+    UI.SmbDirty = true
+  end
+  local is_shared_field = (field.key == "PS2_IP" or field.key == "NETMASK" or field.key == "GATEWAY")
+  local use_addr = is_shared_field
+    or (field.key == "SERVER" and (raw_val == "" or UI.AddressEditor._ParseOctets(raw_val) ~= nil))
+  if use_addr and type(UI.AddressEditor) == "table" and type(UI.AddressEditor.Open) == "function" then
+    local shared = (d.DHCP ~= true and (is_shared_field or raw_val == "")) and UI.SmbSharedNet() or nil
+    local shared_val = (is_shared_field and type(shared) == "table" and shared[field.key]) or ""
+    UI.AddressEditor.Open(title, raw_val, on_confirm, {
+      is_mask = (field.key == "NETMASK"),
+      shared_value = shared_val,
+      show_ipconfig_hint = is_shared_field,
+      fallback_octets = UI._SmbFallbackOctets(field.key, d, shared),
+    })
+  elseif type(UI.PathEditor) == "table" and type(UI.PathEditor.Open) == "function" then
+    UI.PathEditor.Open(title, raw_val, on_confirm)
   end
 end
 -- Master toggle for the SMB pack. Mirrors CycleBdma's guard: can't install while the
@@ -7732,6 +8170,9 @@ function UI.SyncSettingsDraftFromRuntime()
   UI.SmbDirty = false
   UI.SmbModulesDraft = (type(PLDR) == "table" and PLDR.SMB_MODULES == true)
   UI.SmbModulesDirty = false
+  UI._SharedNetChecked = false
+  UI._SharedNetCfg = nil
+  UI._SharedNetPath = nil
 end
 function UI.SyncSettingsSelectionFromRuntime()
   if type(PLDR.ReconcileBdmaModeWithEffectiveState) == "function" then
