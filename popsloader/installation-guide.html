@@ -87,7 +87,7 @@ PS1_POPSLOADER.psu       alternative installation of the APPS application only
 <p>From 1.4.5 on, <strong>Settings → About → Check for Updates</strong> can replace <code>POPSLOADER.ELF</code> over the network adapter. <strong>This has not yet been tested on a PS2.</strong> An official release follows the latest official release; a rolling build follows the newest rolling build.</p>
 <ul>
 <li><code>POPSLOADER.ELF</code> must be on a memory card or a USB / MX4SIO / MMCE drive. A copy started from the internal HDD cannot update itself.</li>
-<li>The console clock must be set (<strong>Settings → Date and Time</strong>, by hand or with <em>Set from Internet</em>), and the network settings under <strong>Settings → SMB / Network</strong> must work. A blank PS2 address asks the router.</li>
+<li>The console clock must be set (<strong>Settings → Date and Time</strong>, by hand or with <em>Set from Internet</em>), and the network settings under <strong>Settings → SMB / Network</strong> must work. With DHCP enabled, the updater uses DHCP and ignores <code>SYS-CONF/IPCONFIG.DAT</code> even if the address is blank. With DHCP disabled, a blank PS2 address uses <code>mc0:/SYS-CONF/IPCONFIG.DAT</code> (then <code>mc1:</code>) if present, and falls back to DHCP only if still blank.</li>
 <li>The download is checked against the release's <code>SHA256SUMS.txt</code> before anything is written, then written straight over the running file. No backup copy is made, so keep the release ZIP: if the write is interrupted, copy <code>POPSLOADER.ELF</code> to the device again.</li>
 <li>When UDPFS is using the network adapter, POPSLoader offers to relaunch itself first.</li>
 </ul>

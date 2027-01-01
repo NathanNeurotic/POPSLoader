@@ -256,6 +256,38 @@ validation. No physical-console result is added by this release.</p>
   backward-compatible inert setting. Do not use S-11's old folder-selection<br />
   instructions as an active acceptance test.</li>
 </ul>
+<h2 id="network-address-entry-keyboard-nav-and-ipconfigdat-fallback-691">Network address entry, keyboard nav, and <code>IPCONFIG.DAT</code> fallback (#691)</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Status</th>
+<th>Evidence or hardware check still required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Four-octet IPv4/netmask editor (<code>UI.AddressEditor</code>), clear-to-blank, discard guard, and routing</td>
+<td>PASS (host only)</td>
+<td><code>tools/host_harness.py</code> T70; visual layout, accelerating hold feel, and console input are <strong>Unknown (verify on hardware)</strong></td>
+</tr>
+<tr>
+<td>On-screen keyboard geometric Up/Down nav, sticky column anchor, cached draw, and early Settings fast-path</td>
+<td>PASS (host only)</td>
+<td><code>tools/host_harness.py</code> T71, T73; console frame pacing and dropped-tap reduction are <strong>Unknown (verify on hardware)</strong></td>
+</tr>
+<tr>
+<td>Intra-frame pad press latch (<code>UI.Pad.Poll</code>) and editor-only repeat cadence</td>
+<td>PASS (host only)</td>
+<td><code>tools/host_harness.py</code> T72; real DualShock / DS34 responsiveness is <strong>Unknown (verify on hardware)</strong></td>
+</tr>
+<tr>
+<td><code>mc0:</code>/<code>mc1:/SYS-CONF/IPCONFIG.DAT</code> fallback, blank UDPFS gateway (<code>0.0.0.0</code>), and <code>ipconfig_inherited.txt</code> marker</td>
+<td>PASS (host only)</td>
+<td><code>tools/host_harness.py</code> T74-T75 and <code>tools/test_udpfs_config_runtime.py</code>; real MC0/MC1 UDPFS, Ember, SMB, and updater flows are <strong>Unknown (verify on hardware)</strong></td>
+</tr>
+</tbody>
+</table>
 <h2 id="ember-core-development-test-gate-2026-10-13">Ember core development test gate (2026-10-13)</h2>
 <p>The new Ember integration is not part of the official 1.2.3 binary.<br />
 Host tests: <code>T58</code> (valid directory+image scanning, separate roots for<br />

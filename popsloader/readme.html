@@ -277,7 +277,43 @@ PS1_POPSLOADER.psu          Alternative app-only PS2 memory-card save
 </tr>
 </tbody>
 </table>
-<p>The keyboard opens <strong>uppercase with the cursor on the first letter row</strong> and the <strong>number row sits at the top</strong>. The layout itself (QWERTY / DVORAK / ABC / AZERTY / QWERTZ / ABNT) is picked in <em>Settings → Startup → Keyboard Layout</em>.</p>
+<p>The keyboard opens <strong>uppercase with the cursor on the first letter row</strong> and the <strong>number row sits at the top</strong>. Up/Down moves to the nearest key by horizontal position with a sticky column anchor so moving across shorter action rows returns to the same column; Left/Right repeat when held inside editors, and extra intra-frame polls catch quick taps. The layout itself (QWERTY / DVORAK / ABC / AZERTY / QWERTZ / ABNT) is picked in <em>Settings → Startup → Keyboard Layout</em>.</p>
+<h3 id="ipv4-address-editor-settings-network-addresses">IPv4 Address Editor (Settings network addresses)</h3>
+<p><strong>PS2 IP</strong>, <strong>Netmask</strong>, <strong>Gateway</strong>, and IPv4 <strong>Server IP</strong> rows open a four-octet address editor instead of the full keyboard (non-IP Server values and Port/Share/User/Password stay on the keyboard).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Button</th>
+<th style="text-align: left;">Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Left / Right</strong></td>
+<td style="text-align: left;">Select one of the four octets (wraps; repeats when held)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Up / Down</strong></td>
+<td style="text-align: left;">Increase or decrease the selected octet by 1 (wraps 0-255; hold repeat speeds up after ~1 s). On <strong>Netmask</strong>, steps through valid subnet mask octets (<code>0, 128, 192, 224, 240, 248, 252, 254, 255</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>L1 / R1</strong></td>
+<td style="text-align: left;">Decrease / increase by 10 (or one netmask step on <strong>Netmask</strong>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Square (□)</strong></td>
+<td style="text-align: left;">Clear the field to blank (returns PS2 IP / Netmask / Gateway to <code>mc0:/SYS-CONF/IPCONFIG.DAT</code> fallback)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Cross (X) / Start</strong></td>
+<td style="text-align: left;">Save the value to the Settings draft (Circle on a Japanese-ROM console)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Circle (O)</strong></td>
+<td style="text-align: left;">Cancel without saving; asks for a second press (within ~1.5 s) if edited</td>
+</tr>
+</tbody>
+</table>
 <hr />
 <h2 id="settings">Settings</h2>
 <p>Press <strong>Start</strong> on the menu to open Settings. Inside Settings, <strong>Start</strong> opens the <strong>Save Changes / Reset Defaults / Discard &amp; Exit</strong> menu (they are no longer rows in the list); changes save when you confirm. Settings persist per install with <strong>single-device parity</strong> — every device, <strong>including the internal HDD</strong>, saves a <code>.pldrs</code> file next to the launcher. HDD installs write that sidecar <strong>on the HDD boot partition itself</strong> (POPSLoader remounts its own boot partition read-write to do so — there is no <code>mc0:</code> fallback for HDD installs). For the full rules, see <strong><a href="state.html#settings-single-device-parity">STATE.md &gt; Settings</a></strong>.</p>
@@ -400,7 +436,7 @@ PS1_POPSLOADER.psu          Alternative app-only PS2 memory-card save
 <tr>
 <td style="text-align: left;"><strong>IP assignment</strong></td>
 <td style="text-align: left;">Static</td>
-<td style="text-align: left;">DHCP or Static, and this controls <strong>browsing only</strong>. POPSTARTER cannot obtain an address itself, so the <strong>PS2 IP / Netmask / Gateway</strong> rows must be filled in either way — they are what gets written to <code>IPCONFIG.DAT</code> for the game to use. Nothing is invented for you; blank means blank.</td>
+<td style="text-align: left;">DHCP or Static, and this controls <strong>browsing only</strong>. POPSTARTER cannot obtain an address itself, so the <strong>PS2 IP / Netmask / Gateway</strong> values must be available either in Settings or in <code>mc0:/SYS-CONF/IPCONFIG.DAT</code> (then <code>mc1:</code>, matching NHDDL). When DHCP is off, any blank PS2 IP, Netmask or Gateway field falls back individually to <code>SYS-CONF/IPCONFIG.DAT</code> and displays <code>&lt;value&gt; (IPCONFIG.DAT)</code> in Settings; a blank gateway is treated as <code>0.0.0.0</code> for UDPFS. Inherited values written to <code>mc?:/POPSTARTER/IPCONFIG.DAT</code> are tracked by a sibling <code>ipconfig_inherited.txt</code> marker so edits to <code>SYS-CONF/IPCONFIG.DAT</code> propagate on the next boot, while a hand-edited <code>POPSTARTER/IPCONFIG.DAT</code> still takes precedence. Nothing is invented when no shared file exists; blank stays blank.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Server IP</strong></td>
@@ -432,7 +468,7 @@ PS1_POPSLOADER.psu          Alternative app-only PS2 memory-card save
 <p><strong>Settings → About → Check for Updates</strong> installs a newer build without a PC.</p>
 <ul>
 <li><strong>What it follows:</strong> an official release looks for the latest official release. A rolling build looks for the newest rolling build.</li>
-<li><strong>What it needs:</strong> a network adapter with a cable, working network settings under <em>Settings → SMB / Network</em> (leave the PS2 address blank to ask the router), and a console clock that is set (see <em>Date and Time</em>), because the secure connection checks dates.</li>
+<li><strong>What it needs:</strong> a network adapter with a cable, working network settings under <em>Settings → SMB / Network</em> (with DHCP enabled, the updater uses DHCP and skips <code>SYS-CONF/IPCONFIG.DAT</code>; with DHCP disabled, a blank PS2 address uses <code>mc0:</code>/<code>mc1:/SYS-CONF/IPCONFIG.DAT</code> if present and falls back to DHCP only if still blank), and a console clock that is set (see <em>Date and Time</em>), because the secure connection checks dates.</li>
 <li><strong>Where POPSLoader must be installed:</strong> <code>POPSLOADER.ELF</code> on a memory card or a USB / MX4SIO / MMCE drive. A copy started from the internal HDD cannot update itself; replace that file by hand.</li>
 <li><strong>How it writes:</strong> the new file is downloaded into memory and checked against the release's <code>SHA256SUMS.txt</code> first. Only then is it written straight over the running <code>POPSLOADER.ELF</code>. There is no second file and no backup copy, so keep the release ZIP or another launcher at hand: if the write is interrupted, copy <code>POPSLOADER.ELF</code> to the device again. A memory card without enough free space is refused before anything is written.</li>
 <li><strong>If UDPFS is using the network adapter:</strong> POPSLoader offers to relaunch itself, which frees the adapter. Choose <em>Relaunch</em>, then run the check again.</li>
