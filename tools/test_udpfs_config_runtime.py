@@ -22,9 +22,12 @@ def evaluate(ip="192.168.1.50", mask="255.255.255.0", gateway="192.168.1.1", dhc
 
 
 assert evaluate() == ("192.168.1.50", "255.255.255.0", "192.168.1.1")
+assert evaluate(gateway="") == ("192.168.1.50", "255.255.255.0", "0.0.0.0")
 assert evaluate("192.168.001.050", "255.255.255.000", "0.0.0.0") == (
     "192.168.1.50", "255.255.255.0", "0.0.0.0"
 )
+missing_res = evaluate(ip="", mask="", gateway="")
+assert missing_res[0] is None and "mc0:/SYS-CONF/IPCONFIG.DAT" in missing_res[1], missing_res
 for valid_mask in ("255.0.0.0", "255.255.0.0", "255.255.252.0",
                    "255.255.255.0", "255.255.255.252"):
     assert evaluate(mask=valid_mask)[0] == "192.168.1.50", valid_mask
@@ -46,7 +49,7 @@ for invalid_gateway in ("999.168.1.1", "192.168.1", "192.168.1.256"):
     assert result[0] is None, (invalid_gateway, result)
 
 assert evaluate(dhcp=True)[0] is None
-print("POPS UDPFS: 26 real-Lua IPv4 configuration scenarios passed")
+print("POPS UDPFS: 28 real-Lua IPv4 configuration scenarios passed")
 
 # Boot the real production Lua chunks with the shared PS2 host mocks, in a fresh
 # runtime per scenario. Parse only the literal mocks; do not import/run the full
@@ -146,6 +149,61 @@ scenarios = {
       assert(PLDR.ApplyBdmaModeOnce("UDPFS", PLDR.NextBdmaApplyToken(), true))
       FAKEFS.files["mc0:/POPSTARTER/usbhdfsd.irx"] = "damaged"
       assert(not PLDR.IsBdmaModeEquipped("UDPFS"))
+    """,
+    "blank menu settings fall back to mc0 SYS-CONF IPCONFIG.DAT": r"""
+      PLDR.SMB = { DHCP = false, PS2_IP = "", NETMASK = "", GATEWAY = "" }
+      FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT"] = "192.168.1.50 255.255.255.0 192.168.1.1\n"
+      local ip, mask, gw = PLDR.UdpfsStaticIp()
+      assert(ip == "192.168.1.50" and mask == "255.255.255.0" and gw == "192.168.1.1", tostring(ip))
+      assert(PLDR.PrepareUdpfsConfig())
+    """,
+    "blank menu settings fall back to mc1 SYS-CONF IPCONFIG.DAT with optional gateway": r"""
+      PLDR.SMB = { DHCP = false, PS2_IP = "", NETMASK = "", GATEWAY = "" }
+      FAKEFS.files["mc1:/SYS-CONF/IPCONFIG.DAT"] = "192.168.1.50 255.255.255.0"
+      local ip, mask, gw = PLDR.UdpfsStaticIp()
+      assert(ip == "192.168.1.50" and mask == "255.255.255.0" and gw == "0.0.0.0", tostring(gw))
+      assert(PLDR.PrepareUdpfsConfig())
+      assert(FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT"] == nil)
+    """,
+    "explicit menu field overrides SYS-CONF while remaining blank fields inherit": r"""
+      PLDR.SMB = { DHCP = false, PS2_IP = "192.168.1.60", NETMASK = "", GATEWAY = "" }
+      FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT"] = "192.168.1.50 255.255.255.0 192.168.1.1\n"
+      local ip, mask, gw = PLDR.UdpfsStaticIp()
+      assert(ip == "192.168.1.60" and mask == "255.255.255.0" and gw == "192.168.1.1", tostring(ip))
+    """,
+    "DHCP ignores SYS-CONF IPCONFIG.DAT for UDPFS": r"""
+      PLDR.SMB = { DHCP = true, PS2_IP = "", NETMASK = "", GATEWAY = "" }
+      FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT"] = "192.168.1.50 255.255.255.0 192.168.1.1\n"
+      local ip, err = PLDR.UdpfsStaticIp()
+      assert(ip == nil and tostring(err):find("Turn off DHCP", 1, true))
+    """,
+    "oversized mc0 SYS-CONF is not read and does not fall through to mc1": r"""
+      PLDR.SMB = { DHCP = false, PS2_IP = "", NETMASK = "", GATEWAY = "" }
+      FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT"] = string.rep("x", 121)
+      FAKEFS.files["mc1:/SYS-CONF/IPCONFIG.DAT"] = "192.168.1.50 255.255.255.0 192.168.1.1\n"
+      local read = System.readFile
+      local read_mc0 = false
+      System.readFile = function(fd, size)
+        if fd.path == "mc0:/SYS-CONF/IPCONFIG.DAT" then read_mc0 = true end
+        return read(fd, size)
+      end
+      local ip = PLDR.UdpfsStaticIp()
+      assert(ip == nil and not read_mc0)
+    """,
+    "pending-journaled SYS-CONF IPCONFIG.DAT is ignored and cleaned before resolution": r"""
+      PLDR.SMB = { DHCP = false, PS2_IP = "192.168.1.50", NETMASK = "255.255.255.0", GATEWAY = "" }
+      FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT"] = "192.168.1.50 255.255.255.0 192.168.1.1\n"
+      FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT.pldr-pending"] = "POPSLoader UDPFS config pending\n"
+      FAKEFS.files["mc1:/SYS-CONF/IPCONFIG.DAT"] = "192.168.1.50 255.255.255.0 192.168.1.9\n"
+      local shared = PLDR.SharedNetConfig()
+      assert(shared == nil, "pending file must not be inherited or fall through to mc1")
+      local ip, mask, gw = PLDR.UdpfsStaticIp()
+      assert(ip == "192.168.1.50" and mask == "255.255.255.0" and gw == "0.0.0.0", tostring(gw))
+      FAKEFS.files["mc1:/SYS-CONF/IPCONFIG.DAT"] = nil
+      assert(PLDR.PrepareUdpfsConfig())
+      assert(FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT"] == "192.168.1.50 255.255.255.0 0.0.0.0\n",
+             tostring(FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT"]))
+      assert(FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT.pldr-pending"] == nil)
     """,
 }
 for name, script in scenarios.items():
