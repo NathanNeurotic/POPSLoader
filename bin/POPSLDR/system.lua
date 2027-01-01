@@ -2868,6 +2868,11 @@ PLDR.I18N = {
     ["__.POPS partition %s accepts writes (game-partition RW test)"] = "La partition __.POPS %s accepte les écritures (test RW de la partition de jeu)",
     ["adjusted -- using"] = "ajusté -- utilise",
     ["check the memory card, or turn Adaptive BDMA off"] = "vérifiez la carte mémoire, ou désactivez le BDMA adaptatif",
+    ["Blank uses mc0:/SYS-CONF/IPCONFIG.DAT"] = "Vide utilise mc0:/SYS-CONF/IPCONFIG.DAT",
+    ["Clear"] = "Effacer",
+    ["Left/Right: select   Up/Down: +/-1   L1/R1: +/-10"] = "Gauche/Droite : choisir   Haut/Bas : +/-1   L1/R1 : +/-10",
+    ["Left/Right: select   Up/Down: change"] = "Gauche/Droite : choisir   Haut/Bas : changer",
+    ["Set a static PS2 IP and netmask in Settings > SMB / Network, or in mc0:/SYS-CONF/IPCONFIG.DAT"] = "Définissez une IP PS2 statique et un masque dans Réglages > SMB / Réseau, ou dans mc0:/SYS-CONF/IPCONFIG.DAT",
     ["if not confirmed"] = "si non confirmé",
     ["re-select it under Settings > Storage to restage"] = "resélectionnez-le dans Réglages > Stockage pour le repréparer",
     ["return code:"] = "code de retour :",
@@ -3176,6 +3181,11 @@ PLDR.I18N = {
     ["__.POPS partition %s accepts writes (game-partition RW test)"] = "__.POPS-Partition %s akzeptiert Schreibzugriffe (RW-Test der Spielepartition)",
     ["adjusted -- using"] = "angepasst -- verwende",
     ["check the memory card, or turn Adaptive BDMA off"] = "prüfe die Memory Card oder schalte adaptives BDMA aus",
+    ["Blank uses mc0:/SYS-CONF/IPCONFIG.DAT"] = "Leer nutzt mc0:/SYS-CONF/IPCONFIG.DAT",
+    ["Clear"] = "Leeren",
+    ["Left/Right: select   Up/Down: +/-1   L1/R1: +/-10"] = "Links/Rechts: wählen   Hoch/Runter: +/-1   L1/R1: +/-10",
+    ["Left/Right: select   Up/Down: change"] = "Links/Rechts: wählen   Hoch/Runter: ändern",
+    ["Set a static PS2 IP and netmask in Settings > SMB / Network, or in mc0:/SYS-CONF/IPCONFIG.DAT"] = "Statische PS2-IP und Netzmaske in Einstellungen > SMB / Netzwerk oder in mc0:/SYS-CONF/IPCONFIG.DAT festlegen",
     ["if not confirmed"] = "wenn nicht bestätigt",
     ["re-select it under Settings > Storage to restage"] = "wähle es unter Einstellungen > Speicher erneut, um es neu bereitzustellen",
     ["return code:"] = "Rückgabecode:",
@@ -3484,6 +3494,11 @@ PLDR.I18N = {
     ["__.POPS partition %s accepts writes (game-partition RW test)"] = "A partição __.POPS %s aceita gravação (teste RW da partição de jogos)",
     ["adjusted -- using"] = "ajustado -- usando",
     ["check the memory card, or turn Adaptive BDMA off"] = "verifique o cartão de memória ou desative o BDMA adaptativo",
+    ["Blank uses mc0:/SYS-CONF/IPCONFIG.DAT"] = "Vazio usa mc0:/SYS-CONF/IPCONFIG.DAT",
+    ["Clear"] = "Limpar",
+    ["Left/Right: select   Up/Down: +/-1   L1/R1: +/-10"] = "Esq./Dir.: escolher   Cima/Baixo: +/-1   L1/R1: +/-10",
+    ["Left/Right: select   Up/Down: change"] = "Esq./Dir.: escolher   Cima/Baixo: alterar",
+    ["Set a static PS2 IP and netmask in Settings > SMB / Network, or in mc0:/SYS-CONF/IPCONFIG.DAT"] = "Defina um IP PS2 estático e máscara em Configurações > SMB / Rede, ou em mc0:/SYS-CONF/IPCONFIG.DAT",
     ["if not confirmed"] = "se não confirmado",
     ["re-select it under Settings > Storage to restage"] = "selecione-o novamente em Configurações > Armazenamento para repreparar",
     ["return code:"] = "código de retorno:",
@@ -3791,6 +3806,11 @@ PLDR.I18N = {
     ["__.POPS partition %s accepts writes (game-partition RW test)"] = "La partición __.POPS %s acepta escrituras (prueba RW de la partición de juegos)",
     ["adjusted -- using"] = "ajustado -- usando",
     ["check the memory card, or turn Adaptive BDMA off"] = "comprueba la tarjeta de memoria o desactiva el BDMA adaptativo",
+    ["Blank uses mc0:/SYS-CONF/IPCONFIG.DAT"] = "Vacío usa mc0:/SYS-CONF/IPCONFIG.DAT",
+    ["Clear"] = "Borrar",
+    ["Left/Right: select   Up/Down: +/-1   L1/R1: +/-10"] = "Izq./Der.: elegir   Arriba/Abajo: +/-1   L1/R1: +/-10",
+    ["Left/Right: select   Up/Down: change"] = "Izq./Der.: elegir   Arriba/Abajo: cambiar",
+    ["Set a static PS2 IP and netmask in Settings > SMB / Network, or in mc0:/SYS-CONF/IPCONFIG.DAT"] = "Define una IP PS2 estática y máscara en Ajustes > SMB / Red, o en mc0:/SYS-CONF/IPCONFIG.DAT",
     ["if not confirmed"] = "si no se confirma",
     ["re-select it under Settings > Storage to restage"] = "vuelve a seleccionarlo en Ajustes > Almacenamiento para reprepararlo",
     ["return code:"] = "código de retorno:",
@@ -4099,6 +4119,11 @@ PLDR.I18N = {
     ["__.POPS partition %s accepts writes (game-partition RW test)"] = "La partizione __.POPS %s accetta scritture (test RW della partizione giochi)",
     ["adjusted -- using"] = "regolato -- in uso",
     ["check the memory card, or turn Adaptive BDMA off"] = "controlla la memory card oppure disattiva il BDMA adattivo",
+    ["Blank uses mc0:/SYS-CONF/IPCONFIG.DAT"] = "Vuoto usa mc0:/SYS-CONF/IPCONFIG.DAT",
+    ["Clear"] = "Cancella",
+    ["Left/Right: select   Up/Down: +/-1   L1/R1: +/-10"] = "Sin./Des.: scegli   Su/Giù: +/-1   L1/R1: +/-10",
+    ["Left/Right: select   Up/Down: change"] = "Sin./Des.: scegli   Su/Giù: cambia",
+    ["Set a static PS2 IP and netmask in Settings > SMB / Network, or in mc0:/SYS-CONF/IPCONFIG.DAT"] = "Imposta un IP PS2 statico e netmask in Impostazioni > SMB / Rete, o in mc0:/SYS-CONF/IPCONFIG.DAT",
     ["if not confirmed"] = "se non confermato",
     ["re-select it under Settings > Storage to restage"] = "riselezionalo in Impostazioni > Archiviazione per ripreparare",
     ["return code:"] = "codice di ritorno:",
@@ -4519,7 +4544,7 @@ PLDR.I18N = {
     ["Cover art"] = "Obal hry",
     ["Credits"] = "Tvorcovia",
     ["Cursor: L1 / R1"] = "Kurzor: L1 / R1",
-    ["DEL"] = "MAZAŤ",
+    ["DEL"] = "MAŽ",
     ["DEV9 module failed to load"] = "Načítanie DEV9 modulu zlyhalo",
     ["DHCP (automatic)"] = "DHCP (automaticky)",
     ["DHCP failed\nset a static IP in SMB settings"] = "DHCP zlyhalo\nnastav statickú IP v nastaveniach SMB",
@@ -4839,6 +4864,40 @@ PLDR.I18N = {
     ["re-select it under Settings > Storage to restage"] = "vyber ho znovu v časti Nastavenia > Úložisko, aby sa znovu načítal",
     ["return code:"] = "návratový kód:",
     ["status:"] = "stav:",
+    -- #605 follow-up (SVKghost, 2026-11-27): updater and network messages
+    ["%s %d / %d KB"] = "%s %d / %d KB",
+    ["An update is already running"] = "Aktualizácia už prebieha",
+    ["Check for Updates"] = "Skontrolovať aktualizácie",
+    ["Check for updates first"] = "Najskôr skontroluj aktualizácie",
+    ["Checking GitHub..."] = "Kontrola GitHub...",
+    ["Checking for updates..."] = "Kontrola aktualizácií...",
+    ["Could not finish replacing POPSLOADER.ELF\n(step %s of 3, error %s)\nIt may be damaged: copy it to the device again"] = "Nemožno dokončiť nahradenie POPSLOADER.ELF\n(krok %s z 3, chyba %s)\nMôže byť poškodený: skopíruj ho do zariadenia znova",
+    ["Could not make a secure connection to GitHub"] = "Nepodarilo sa nadviazať zabezpečené pripojenie ku GitHubu",
+    ["Could not open POPSLOADER.ELF for writing (error %s)\nIt was not changed"] = "Nepodarilo sa otvoriť POPSLOADER.ELF pre zápis (chyba %s)\nSúbor nebol zmenený",
+    ["Could not reach GitHub\nCheck the network settings and the cable"] = "Nepodarilo sa spojiť s GitHubom\nSkontroluj nastavenia siete a kábel",
+    ["Could not replace POPSLOADER.ELF"] = "Nepodarilo sa nahradiť súbor POPSLOADER.ELF",
+    ["Could not start the network"] = "Nepodarilo sa spustiť sieť",
+    ["Download"] = "Stiahnuť",
+    ["Downloading..."] = "Sťahovanie...",
+    ["GitHub sent something unexpected"] = "GitHub odoslal niečo neočakávané",
+    ["Install"] = "Inštalovať",
+    ["Out of memory"] = "Nedostatok pamäte",
+    ["POPSLoader %s is available.\nInstall it now?"] = "POPSLoader %s je dostupný.\nNainštalovať ho teraz?",
+    ["POPSLoader is up to date.\nDownload %s again anyway?"] = "POPSLoader je aktuálny.\nStiahnuť %s napriek tomu znova?",
+    ["Save the network settings first, then check for updates"] = "Najskôr ulož nastavenia siete, potom skontroluj aktualizácie",
+    ["The console clock is not set\nSet the date and time first"] = "Hodiny konzoly nie sú nastavené\nNajskôr nastav dátum a čas",
+    ["The download did not verify\nNothing was changed"] = "Sťahovanie nebolo overené\nNedošlo k žiadnym zmenám",
+    ["The download failed"] = "Sťahovanie zlyhalo",
+    ["The network is not up (%s)\nSet it up in Settings > Network"] = "Sieť nie je funkčná (%s)\nNastav ju v Nastavenia > Sieť",
+    ["The update check failed"] = "Kontrola aktualizácií zlyhala",
+    ["Update"] = "Aktualizácia",
+    ["Update check failed"] = "Kontrola aktualizácie zlyhala",
+    ["Update failed"] = "Aktualizácia zlyhala",
+    ["Updated to %s\nRestart POPSLoader to use it"] = "Aktualizované na %s\nReštartuj POPSLoader, aby sa zmeny aplikovali",
+    ["Updates are not available in this build"] = "Aktualizácie nie sú v tejto verzii dostupné",
+    ["Updates need POPSLOADER.ELF on a memory card or a USB / MX4SIO / MMCE drive"] = "Aktualizácie potrebujú POPSLOADER.ELF na pamäťovej karte alebo na USB / MX4SIO / MMCE",
+    ["Updating..."] = "Aktualizuje sa...",
+    ["Writing..."] = "Zapisuje sa...",
   },
 }
 function PLDR.L(s)
@@ -5235,38 +5294,6 @@ do
   end
 end
 
--- Promote a fully-written temp file onto dest as safely as System.rename allows.
--- System.rename is copy-then-delete (not an atomic kernel rename), so a failure
--- during its internal copy could otherwise destroy an existing dest. Back dest up
--- first and restore it if the promotion fails, so a failed save never leaves the
--- caller with a lost or half-written dest (e.g. the settings file).
-local function PromoteTmpToDest(tmp, dest)
-  local bak = dest..".bak"
-  local had_dest = doesFileExist(dest)
-  if had_dest then
-    if doesFileExist(bak) then pcall(System.removeFile, bak) end
-    -- System.rename is copy+delete: a failed dest->bak fails its COPY before
-    -- deleting the source, so dest stays intact. REQUIRE the backup exists before
-    -- letting tmp->dest open dest with O_TRUNC -- otherwise a doubly-failed save
-    -- (backup fails, then tmp->dest fails) truncates the live file with no .bak to
-    -- restore, losing the original .pldrs/cache. (Codex F1 2026-06-20)
-    pcall(System.rename, dest, bak)
-    if not doesFileExist(bak) then
-      pcall(System.removeFile, tmp)
-      return false
-    end
-  end
-  local ok = pcall(System.rename, tmp, dest)
-  if not ok then
-    pcall(System.removeFile, dest)
-    if had_dest and doesFileExist(bak) then pcall(System.rename, bak, dest) end
-    pcall(System.removeFile, tmp)
-    return false
-  end
-  if doesFileExist(bak) then pcall(System.removeFile, bak) end
-  return true
-end
-
 -- Write dest in place: opened with O_TRUNC and written straight through, as Launchstation does. No
 -- temporary file, rename or backup, so a memory card needs no room for a second copy (a rename on a
 -- card is copy-then-delete). Returns true only when every byte was written.
@@ -5312,12 +5339,14 @@ local function GetFileSizeSafe(path)
   return size_val
 end
 
-local function CopyExternalAtomicBounded(source, dest, expected_size)
-  local tmp = dest..".tmp"
-  if doesFileExist(tmp) then
-    pcall(System.removeFile, tmp)
-  end
-
+-- Copy source over dest in place (dest opened with O_TRUNC), the way WriteAtomic writes. No .tmp,
+-- no rename and no .bak: on a memory card System.rename is a second full copy, so the old
+-- temp-file dance needed free room for two or three copies of every file and failed on a card
+-- that is nearly full, even when the new file is the same size as the old one (Venao, 1.4.8:
+-- "BDMA mode change not applied" and "SMB modules not installed" at the very first file, while
+-- the launch-time staging, which already wrote in place, worked on the same card). A torn copy
+-- here is self-healing: BDMA staging is guarded by its marker, the SMB modules by their size.
+local function CopyExternalInPlace(source, dest, expected_size)
   local ok_src, src_fd = pcall(System.openFile, source, FREAD)
   if not ok_src or src_fd == nil or (type(src_fd) == "number" and src_fd < 0) then
     return false, "open source failed"
@@ -5333,7 +5362,8 @@ local function CopyExternalAtomicBounded(source, dest, expected_size)
     end
   end
 
-  local ok_dst, dst_fd = pcall(System.openFile, tmp, FCREATE)
+  local existed = doesFileExist(dest)
+  local ok_dst, dst_fd = pcall(System.openFile, dest, FCREATE_TRUNC)
   if not ok_dst or dst_fd == nil or (type(dst_fd) == "number" and dst_fd < 0) then
     pcall(System.closeFile, src_fd)
     return false, "open destination failed"
@@ -5357,8 +5387,6 @@ local function CopyExternalAtomicBounded(source, dest, expected_size)
     if expected ~= nil and copied_bytes >= expected then
       break
     end
-
-    local before = copied_bytes
     local ok_read, chunk = pcall(System.readFile, src_fd, 32768)
     if not ok_read then
       copied = false
@@ -5367,27 +5395,13 @@ local function CopyExternalAtomicBounded(source, dest, expected_size)
     if chunk == nil or chunk == "" then
       break
     end
-
     local chunk_len = string.len(chunk)
     local ok_write, wrote = pcall(System.writeFile, dst_fd, chunk, chunk_len)
-    if not ok_write or type(wrote) ~= "number" then
+    if not ok_write or type(wrote) ~= "number" or wrote ~= chunk_len then
       copied = false
       break
     end
-    if wrote <= 0 then
-      copied = false
-      break
-    end
-
     copied_bytes = copied_bytes + wrote
-    if copied_bytes == before then
-      copied = false
-      break
-    end
-    if wrote ~= chunk_len then
-      copied = false
-      break
-    end
     if copied_bytes > max_bytes then
       copied = false
       break
@@ -5400,14 +5414,11 @@ local function CopyExternalAtomicBounded(source, dest, expected_size)
   if expected ~= nil and copied and copied_bytes < expected then
     copied = false
   end
-
   if not copied then
-    pcall(System.removeFile, tmp)
+    if not existed then
+      pcall(System.removeFile, dest) -- a new file cut short must not look installed
+    end
     return false, "copy failed"
-  end
-
-  if not PromoteTmpToDest(tmp, dest) then
-    return false, "rename failed"
   end
   return true
 end
@@ -5416,11 +5427,9 @@ end
 -- Direct single-pass write: delete dest, create, chunked full-count writes.
 -- For SELF-HEALING files only (BDMA driver staging): the variant marker is
 -- written AFTER the files succeed, so a torn write leaves marker ~= target and
--- IsBdmaModeEquipped forces a clean re-stage on the next launch. The atomic
--- tmp/.bak dance below is for files where a torn write LOSES data (.pldrs);
--- on a memory card System.rename is copy+delete, so that dance costs ~3x the
--- payload in writes -- the "Staging drivers... takes forever" launch stall
--- (maintainer, EXP24). Do NOT reroute settings/cache saves through this.
+-- IsBdmaModeEquipped forces a clean re-stage on the next launch. It deletes
+-- dest first, so do NOT reroute settings/cache saves through this: those use
+-- WriteAtomic, which overwrites in place and never leaves the file missing.
 local function WriteBytesDirectBounded(data, dest)
   if type(data) ~= "string" then
     return false, "invalid data"
@@ -5461,52 +5470,26 @@ local function WriteBytesDirectBounded(data, dest)
   return true
 end
 
-local function WriteBytesAtomicBounded(data, dest)
+-- Write data over dest in place (see CopyExternalInPlace for why there is no temp file).
+local function WriteBytesInPlace(data, dest)
   if type(data) ~= "string" then
     return false, "invalid data"
   end
-
-  local tmp = dest..".tmp"
-  if doesFileExist(tmp) then
-    pcall(System.removeFile, tmp)
+  local old_size = GetFileSizeSafe(dest)
+  local old = nil
+  if old_size ~= nil and old_size <= 4096 then
+    old = ReadWholeFile(dest)
   end
-
-  local ok_open, fd = pcall(System.openFile, tmp, FCREATE)
-  if not ok_open or fd == nil or (type(fd) == "number" and fd < 0) then
-    return false, "open destination failed"
-  end
-
-  local expected = string.len(data)
-  local offset = 1
-  local iters = 0
-  local MAX_ITERS = 4096
-  local wrote_all = true
-
-  while offset <= expected and iters < MAX_ITERS do
-    iters = iters + 1
-    local chunk = string.sub(data, offset, math.min(offset + 32768 - 1, expected))
-    local chunk_len = string.len(chunk)
-    local ok_write, wrote = pcall(System.writeFile, fd, chunk, chunk_len)
-    if not ok_write or type(wrote) ~= "number" or wrote ~= chunk_len then
-      wrote_all = false
-      break
+  if not WriteAtomic(dest, data) then
+    -- Never leave a torn file behind: a file that did not exist is removed, so the
+    -- next try starts clean, and a small config (SMBCONFIG.DAT credentials, a
+    -- marker) gets its old bytes back in place. Same size as before, so it fits.
+    if old_size == nil then
+      pcall(System.removeFile, dest)
+    elseif type(old) == "string" then
+      WriteAtomic(dest, old)
     end
-    offset = offset + chunk_len
-  end
-
-  if offset <= expected then
-    wrote_all = false
-  end
-
-  pcall(System.closeFile, fd)
-
-  if not wrote_all then
-    pcall(System.removeFile, tmp)
     return false, "write failed"
-  end
-
-  if not PromoteTmpToDest(tmp, dest) then
-    return false, "rename failed"
   end
   return true
 end
@@ -5543,12 +5526,13 @@ local function EnsurePopstarterPackDir(path)
   for i = 1, #BDMA_UI_FILES do
     local asset = BDMA_UI_FILES[i]
     local dest = pack_root.."/"..asset.dst
-    if not doesFileExist(dest) then
-      local bytes = GetEmbeddedAssetBytes(asset.src)
+    local bytes = GetEmbeddedAssetBytes(asset.src)
+    -- Rewrite a missing icon, and one whose size is wrong (cut short by a power loss).
+    if not doesFileExist(dest) or (bytes ~= nil and GetFileSizeSafe(dest) ~= #bytes) then
       if bytes == nil then
         return false
       end
-      local ok_write, wrote = pcall(WriteBytesAtomicBounded, bytes, dest)
+      local ok_write, wrote = pcall(WriteBytesInPlace, bytes, dest)
       if not ok_write or not wrote then
         return false
       end
@@ -7828,6 +7812,56 @@ local function DeleteIfExists(path)
   return true
 end
 
+-- Free space (KB) on the memory card a mc0:/ or mc1:/ path lives on, or nil when
+-- the path is not on a card or the card did not answer. Cards use 1 KB clusters.
+function PLDR.McFreeKB(path)
+  local slot = string.match(tostring(path or ""), "^mc([01]):")
+  if slot == nil or type(System) ~= "table" or type(System.getMCInfo) ~= "function" then
+    return nil
+  end
+  local ok, info = pcall(System.getMCInfo, tonumber(slot))
+  if not ok or type(info) ~= "table" then return nil end
+  -- result 0, or -1 for a card swapped since the last look: the free count is good
+  -- (the same rule the updater's free-space check uses).
+  if info.result ~= 0 and info.result ~= -1 then return nil end
+  if type(info.freemem) ~= "number" or info.freemem < 0 then return nil end
+  return info.freemem
+end
+
+-- Before writing files over the card in place: is there room for the growth?
+-- plan = { { dest = path, size = bytes }, ... }. An in-place overwrite needs only
+-- the new size less the old one (plus a cluster for a new file's directory entry).
+-- Shows the shortfall and returns false when the card is too full; true when it
+-- fits or the free space cannot be read (the writes themselves still report).
+function PLDR.McHasRoomFor(plan)
+  local root = plan[1] and plan[1].dest
+  local free = PLDR.McFreeKB(root)
+  if free == nil then return true end
+  local function kb(n) return math.floor(((tonumber(n) or 0) + 1023) / 1024) end
+  -- Files are written in plan order, each truncated before it is rewritten, so a file
+  -- that shrinks frees room for the next one. Need = peak running total, not the sum of growths.
+  local need, run = 0, 0
+  for i = 1, #plan do
+    local old = GetFileSizeSafe(plan[i].dest)
+    run = run + kb(plan[i].size) - kb(old or 0) + ((old == nil) and 1 or 0)
+    if run > need then need = run end
+  end
+  if need <= free then return true end
+  if UI ~= nil and UI.Notif_queue ~= nil then
+    UI.Notif_queue.add(PLDR.LFmt("Not enough free space on the memory card\nFree up %d KB on %s (%d KB free now)",
+      need - free, string.match(tostring(root), "^(mc[01]:)") or "mc0:", free), "error")
+  end
+  return false
+end
+
+-- A memory-card write that failed: name the file, so a failed apply never says only "not applied".
+function PLDR.McWriteFailed(dest)
+  if UI ~= nil and UI.Notif_queue ~= nil then
+    UI.Notif_queue.add(PLDR.LFmt("Could not write %s\nCheck the memory card", tostring(dest)), "error")
+  end
+  return false
+end
+
 function PLDR.NextBdmaApplyToken()
   PLDR._bdma_apply_seq = (tonumber(PLDR._bdma_apply_seq) or 0) + 1
   return "bdma:"..tostring(PLDR._bdma_apply_seq)
@@ -7861,9 +7895,9 @@ end
 -- simple paste of 2 files from the embed"): embeds only (no APP_DIR override
 -- probing, so no EnsureBackendForAppDir device init -- with the ATA drive
 -- resident those mass-slot probes can wait on a disk spin-up), and direct
--- single-pass writes (the atomic tmp/.bak dance costs ~3x the payload on a
--- memory card). The manual Settings apply keeps atomic writes and the
--- backend init, and -- since #616 -- the same embedded-first source order,
+-- single-pass writes. The manual Settings apply writes in place too (no temp
+-- file, so a nearly full card only needs room for the size difference), keeps
+-- the backend init, and -- since #616 -- the same embedded-first source order,
 -- so both paths stage byte-identical pairs for every shipped variant.
 function PLDR.ApplyBdmaMode(mode_key, launch_fast)
   local selected = mode_key or "FAT32"
@@ -7901,10 +7935,25 @@ function PLDR.ApplyBdmaMode(mode_key, launch_fast)
     return false
   end
 
+  -- Room check first, so a card too full for the new pair says so and is left
+  -- exactly as it was (the old pair and marker still match each other).
+  -- Same order as the writes: STAGING marker, the pair, then the stamp.
+  local plan = { { dest = BDMA_MODE_MARKER_PATH, size = #BDMA_STAGING_MARKER } }
+  for i = 1, #BDMA_COPY_FILES do
+    local bytes = GetEmbeddedAssetBytes(BDMA_COPY_FILES[i]..suffix)
+    if bytes ~= nil then
+      plan[#plan + 1] = { dest = POPSTARTER_PACK_ROOT.."/"..BDMA_COPY_FILES[i], size = #bytes }
+    end
+  end
+  plan[#plan + 1] = { dest = PLDR.BDMA_STAMP_PATH, size = #tostring(PLDR.BDMA_DRIVER_STAMP or "") }
+  if not PLDR.McHasRoomFor(plan) then
+    return false
+  end
+
   -- Invalidate the equipped state before replacing either driver. If a later
   -- source/read/write fails, mixed old/new files cannot pass the old marker.
   if not WriteBdmaModeMarker(BDMA_STAGING_MARKER, launch_fast) then
-    return false
+    return PLDR.McWriteFailed(BDMA_MODE_MARKER_PATH)
   end
 
   if launch_fast == true or selected == "UDPFS" then
@@ -7930,17 +7979,17 @@ function PLDR.ApplyBdmaMode(mode_key, launch_fast)
         return false
       end
       local dest = POPSTARTER_PACK_ROOT.."/"..name
-      local writer = launch_fast == true and WriteBytesDirectBounded or WriteBytesAtomicBounded
+      local writer = launch_fast == true and WriteBytesDirectBounded or WriteBytesInPlace
       local ok_write, wrote = pcall(writer, bytes, dest)
       if not ok_write or not wrote then
-        return false
+        return PLDR.McWriteFailed(dest)
       end
     end
     if not WriteAtomic(PLDR.BDMA_STAMP_PATH, PLDR.BDMA_DRIVER_STAMP) then
-      return false
+      return PLDR.McWriteFailed(PLDR.BDMA_STAMP_PATH)
     end
     if not WriteBdmaModeMarker(selected, launch_fast) then
-      return false
+      return PLDR.McWriteFailed(BDMA_MODE_MARKER_PATH)
     end
     return true
   end
@@ -7971,9 +8020,9 @@ function PLDR.ApplyBdmaMode(mode_key, launch_fast)
     end
     if bytes ~= nil then
       local dest = POPSTARTER_PACK_ROOT.."/"..name
-      local ok_write, wrote = pcall(WriteBytesAtomicBounded, bytes, dest)
+      local ok_write, wrote = pcall(WriteBytesInPlace, bytes, dest)
       if not ok_write or not wrote then
-        return false
+        return PLDR.McWriteFailed(dest)
       end
     else
       local paths = PLDR.BdmaSourceCandidates(rel)
@@ -7989,14 +8038,14 @@ function PLDR.ApplyBdmaMode(mode_key, launch_fast)
       end
       local dest = POPSTARTER_PACK_ROOT.."/"..name
       local src_size = GetFileSizeSafe(source)
-      local ok, copied = pcall(CopyExternalAtomicBounded, source, dest, src_size)
+      local ok, copied = pcall(CopyExternalInPlace, source, dest, src_size)
       if not ok or not copied then
-        return false
+        return PLDR.McWriteFailed(dest)
       end
     end
   end
   if not WriteAtomic(PLDR.BDMA_STAMP_PATH, PLDR.BDMA_DRIVER_STAMP) then
-    return false
+    return PLDR.McWriteFailed(PLDR.BDMA_STAMP_PATH)
   end
   WriteBdmaModeMarker(selected)
   return true
@@ -8283,6 +8332,96 @@ function PLDR.ParseSmbconfigDat(text)
   return cfg
 end
 
+PLDR.IPCONFIG_INHERITED_MARKER = "ipconfig_inherited.txt"
+
+function PLDR.BuildIpconfigInheritedMarker(ip_body, sources)
+  if type(ip_body) ~= "string" or ip_body == "" or type(sources) ~= "table" then
+    return nil
+  end
+  local keys = {}
+  for _, k in ipairs({ "PS2_IP", "NETMASK", "GATEWAY" }) do
+    if sources[k] ~= nil then
+      keys[#keys + 1] = k
+    end
+  end
+  if #keys == 0 then return nil end
+  return ip_body.."\n"..table.concat(keys, ",")
+end
+
+function PLDR.ReadIpconfigInheritedKeys(root, ip_txt)
+  local inherited = {}
+  if type(root) ~= "string" or type(ip_txt) ~= "string" then return inherited end
+  local marker_path = root.."/"..PLDR.IPCONFIG_INHERITED_MARKER
+  if type(doesFileExist) ~= "function" then return inherited end
+  local ok_ex, present = pcall(doesFileExist, marker_path)
+  if not (ok_ex and present == true) then return inherited end
+  local size = GetFileSizeSafe(marker_path)
+  if size == nil or size < 1 or size > 256 then return inherited end
+  local raw = ReadWholeFile(marker_path)
+  if type(raw) ~= "string" or #raw ~= size then return inherited end
+  local norm = raw:gsub("\r\n?", "\n")
+  local line1 = norm:match("^([^\n]*)") or ""
+  local line2 = norm:match("^[^\n]*\n([^\n]*)") or ""
+  local ip_line = (ip_txt:gsub("\r\n?", "\n"):match("^([^\n]*)") or "")
+  if line1 == "" or line1 ~= ip_line then
+    return inherited
+  end
+  for token in line2:gmatch("[^,%s]+") do
+    if token == "PS2_IP" or token == "NETMASK" or token == "GATEWAY" then
+      inherited[token] = true
+    end
+  end
+  return inherited
+end
+
+function PLDR.SyncIpconfigInheritedMarker(root, marker_body)
+  local dest = root.."/"..PLDR.IPCONFIG_INHERITED_MARKER
+  if marker_body == nil then
+    if type(doesFileExist) == "function" then
+      local ok_ex, present = pcall(doesFileExist, dest)
+      if ok_ex and present == true then
+        return DeleteIfExists(dest)
+      end
+    end
+    return true
+  end
+  if ReadWholeFile(dest) == marker_body then
+    return true
+  end
+  return WriteBytesInPlace(marker_body, dest)
+end
+
+-- Update IPCONFIG.DAT and its sibling inherited-key marker as a consistent pair
+-- so a partial write failure cannot turn inherited addresses into explicit config
+-- on reload. Never deletes IPCONFIG.DAT (ip_body == nil leaves existing files alone).
+function PLDR.WritePopstarterIpconfigPair(root, ip_body, marker_body)
+  if ip_body == nil then return true, nil end
+  local ip_dest = root.."/IPCONFIG.DAT"
+  local marker_dest = root.."/"..PLDR.IPCONFIG_INHERITED_MARKER
+  local old_ip = ReadWholeFile(ip_dest)
+  local old_marker = ReadWholeFile(marker_dest)
+  if marker_body ~= nil then
+    if not PLDR.SyncIpconfigInheritedMarker(root, marker_body) then
+      return false, marker_dest
+    end
+    if old_ip ~= ip_body and not WriteBytesInPlace(ip_body, ip_dest) then
+      pcall(PLDR.SyncIpconfigInheritedMarker, root, old_marker)
+      return false, ip_dest
+    end
+  else
+    if old_ip ~= ip_body and not WriteBytesInPlace(ip_body, ip_dest) then
+      return false, ip_dest
+    end
+    if not PLDR.SyncIpconfigInheritedMarker(root, nil) then
+      if old_ip ~= nil and old_ip ~= ip_body then
+        pcall(WriteBytesInPlace, old_ip, ip_dest)
+      end
+      return false, marker_dest
+    end
+  end
+  return true, nil
+end
+
 -- Read both files from wherever the pack actually is (mc0 preferred, mc1 fallback,
 -- matching POPSTARTER's own per-file order). Returns a partial config -- only keys
 -- actually present on the card -- plus the root it read from, or nil when there is
@@ -8301,7 +8440,12 @@ function PLDR.LoadPopstarterDat()
   local cfg = {}
   local ip_txt = ReadWholeFile(root.."/IPCONFIG.DAT")
   if type(ip_txt) == "string" then
-    for k, v in pairs(PLDR.ParseIpconfigDat(ip_txt)) do cfg[k] = v end
+    local inherited = PLDR.ReadIpconfigInheritedKeys(root, ip_txt)
+    for k, v in pairs(PLDR.ParseIpconfigDat(ip_txt)) do
+      if inherited[k] ~= true then
+        cfg[k] = v
+      end
+    end
   end
   local smb_txt = ReadWholeFile(root.."/SMBCONFIG.DAT")
   if type(smb_txt) == "string" then
@@ -8312,7 +8456,7 @@ end
 
 -- ON: install the SMB pack into mc:/POPSTARTER. Stages the 6 IRX (filesystem
 -- override -> embedded fallback, exactly like ApplyBdmaMode) and generates the
--- 2 .DAT from the current PLDR.SMB. Idempotent (atomic overwrites), so it is safe
+-- 2 .DAT from the current PLDR.SMB. Idempotent (in-place overwrites), so it is safe
 -- to re-run whenever an SMB field changes to regenerate the .DAT.
 function PLDR.ApplySmbModules(progress)
   if not PLDR.EnsurePopstarterDir() then
@@ -8328,17 +8472,18 @@ function PLDR.ApplySmbModules(progress)
     if type(progress) == "function" then pcall(progress, i, total, name) end
   end
   -- Same source SyncSmbDat uses, so install and backfill cannot disagree.
-  local cfg = PLDR.SmbCopy(PLDR.SMB)
+  local explicit_cfg = PLDR.SmbCopy(PLDR.SMB)
+  local cfg, net_sources = PLDR.NetConfig(explicit_cfg)
+  -- Resolve every file first, so the room check below sees the whole install
+  -- and a card too full for it is told so before anything is written.
+  local files = {}
   for i = 1, #PLDR.SMB_IRX_FILES do
     local name = PLDR.SMB_IRX_FILES[i]
-    step(i, name)
-    local dest = POPSTARTER_PACK_ROOT.."/"..name
     local paths = PLDR.BdmaSourceCandidates(name)
     local fd, source = PLDR.TryOpenFirst(paths)
     if fd ~= nil and (type(fd) ~= "number" or fd >= 0) then
       System.closeFile(fd)
     end
-    -- Resolve what SHOULD be there before writing anything.
     local bytes, want_size = nil, nil
     if source == nil then
       bytes = GetEmbeddedAssetBytes(name)
@@ -8350,6 +8495,22 @@ function PLDR.ApplySmbModules(progress)
     else
       want_size = GetFileSizeSafe(source)
     end
+    files[i] = { name = name, dest = POPSTARTER_PACK_ROOT.."/"..name, source = source, bytes = bytes, size = want_size }
+  end
+  local ip_body = PLDR.RenderSmbIpconfig(cfg)
+  local marker_body = PLDR.BuildIpconfigInheritedMarker(ip_body, net_sources)
+  local smb_body = PLDR.RenderSmbConfig(cfg)
+  local plan = {}
+  for i = 1, #files do plan[i] = files[i] end
+  if ip_body ~= nil then plan[#plan + 1] = { dest = POPSTARTER_PACK_ROOT.."/IPCONFIG.DAT", size = #ip_body } end
+  if marker_body ~= nil then plan[#plan + 1] = { dest = POPSTARTER_PACK_ROOT.."/"..PLDR.IPCONFIG_INHERITED_MARKER, size = #marker_body } end
+  if smb_body ~= nil then plan[#plan + 1] = { dest = POPSTARTER_PACK_ROOT.."/SMBCONFIG.DAT", size = #smb_body } end
+  if not PLDR.McHasRoomFor(plan) then
+    return false
+  end
+  for i = 1, #files do
+    local f = files[i]
+    step(i, f.name)
     -- Skip files already installed (maintainer: "it shouldn't be pasting the
     -- files unless they aren't there already"). These 6 IRX are static build
     -- artifacts, so a byte-size match means the right file is on the card --
@@ -8357,13 +8518,13 @@ function PLDR.ApplySmbModules(progress)
     -- correct card. Turns a re-save from 8 slow memory-card writes into 2
     -- (only the settings-bearing .DATs below always regenerate). A missing
     -- dest gives GetFileSizeSafe nil, so a fresh install still writes all 6.
-    local have_size = GetFileSizeSafe(dest)
-    if have_size ~= nil and want_size ~= nil and have_size == want_size and have_size > 0 then
+    local have_size = GetFileSizeSafe(f.dest)
+    if have_size ~= nil and f.size ~= nil and have_size == f.size and have_size > 0 then
       -- already present and the right size: leave it alone
-    elseif bytes ~= nil then
-      if not WriteBytesAtomicBounded(bytes, dest) then return false end
+    elseif f.bytes ~= nil then
+      if not WriteBytesInPlace(f.bytes, f.dest) then return PLDR.McWriteFailed(f.dest) end
     else
-      if not CopyExternalAtomicBounded(source, dest, want_size) then return false end
+      if not CopyExternalInPlace(f.source, f.dest, f.size) then return PLDR.McWriteFailed(f.dest) end
     end
   end
   -- IPCONFIG.DAT: write the static line, or leave any existing file alone.
@@ -8374,19 +8535,18 @@ function PLDR.ApplySmbModules(progress)
   -- no address".
   step(#PLDR.SMB_IRX_FILES + 1, "IPCONFIG.DAT")
   local ip_dest = POPSTARTER_PACK_ROOT.."/IPCONFIG.DAT"
-  local ip_body = PLDR.RenderSmbIpconfig(cfg)
   if ip_body ~= nil then
-    if not WriteBytesAtomicBounded(ip_body, ip_dest) then return false end
+    local pair_ok, failed_dest = PLDR.WritePopstarterIpconfigPair(POPSTARTER_PACK_ROOT, ip_body, marker_body)
+    if not pair_ok then return PLDR.McWriteFailed(failed_dest or ip_dest) end
   end
   -- SMBCONFIG.DAT: generated from the current settings, but NEVER blanked. Same
   -- rule as IPCONFIG.DAT above -- nil means "nothing worth writing", so leave any
   -- existing file alone rather than replacing a hand-made working config with an
   -- empty one. Installing the modules must not cost the user their credentials.
   step(total, "SMBCONFIG.DAT")
-  local smb_body = PLDR.RenderSmbConfig(cfg)
   if smb_body ~= nil then
-    if not WriteBytesAtomicBounded(smb_body, POPSTARTER_PACK_ROOT.."/SMBCONFIG.DAT") then
-      return false
+    if not WriteBytesInPlace(smb_body, POPSTARTER_PACK_ROOT.."/SMBCONFIG.DAT") then
+      return PLDR.McWriteFailed(POPSTARTER_PACK_ROOT.."/SMBCONFIG.DAT")
     end
   end
   return true
@@ -8424,6 +8584,7 @@ function PLDR.RemoveSmbModules()
         if not DeleteIfExists(root.."/"..PLDR.SMB_IRX_FILES[i]) then ok = false end
       end
       if not DeleteIfExists(root.."/IPCONFIG.DAT") then ok = false end
+      if not DeleteIfExists(root.."/"..PLDR.IPCONFIG_INHERITED_MARKER) then ok = false end
       if not DeleteIfExists(root.."/SMBCONFIG.DAT") then ok = false end
     end
   end
@@ -8484,7 +8645,7 @@ end
 -- present, so a blank one is a valid config rather than a missing answer. USER and
 -- PASS are not required either -- blank is the guest form.
 function PLDR.MissingPopstarterNetFields()
-  local cfg = PLDR.SmbCopy(PLDR.SMB)
+  local cfg = PLDR.NetConfig()
   local missing = {}
   for _, key in ipairs({ "PS2_IP", "NETMASK", "GATEWAY", "SERVER", "SHARE" }) do
     if tostring(cfg[key] or "") == "" then missing[#missing + 1] = key end
@@ -8526,9 +8687,11 @@ function PLDR.SyncSmbDat()
   if root == nil then
     return false
   end
-  -- PLDR.SMB IS the POPSTARTER config: these very files are where it is stored
-  -- and loaded from, so there is nothing to reconcile.
-  local cfg = PLDR.SmbCopy(PLDR.SMB)
+  -- PLDR.SMB IS the POPSTARTER config, with blank PS2 IP / netmask / gateway
+  -- filled on demand from mc?:/SYS-CONF/IPCONFIG.DAT (recorded in a sibling
+  -- marker so reload keeps inherited fields blank instead of pinning them).
+  local explicit_cfg = PLDR.SmbCopy(PLDR.SMB)
+  local cfg, net_sources = PLDR.NetConfig(explicit_cfg)
   local function write_if_changed(dest, body)
     if body == nil then
       -- "We cannot determine the correct contents right now" -- NOT "delete it".
@@ -8539,10 +8702,14 @@ function PLDR.SyncSmbDat()
     if ReadWholeFile(dest) == body then
       return true                        -- already current; skip the mc write
     end
-    return WriteBytesAtomicBounded(body, dest)
+    return WriteBytesInPlace(body, dest)
   end
   local ok = true
-  if not write_if_changed(root.."/IPCONFIG.DAT", PLDR.RenderSmbIpconfig(cfg)) then ok = false end
+  local ip_body = PLDR.RenderSmbIpconfig(cfg)
+  if ip_body ~= nil then
+    local marker_body = PLDR.BuildIpconfigInheritedMarker(ip_body, net_sources)
+    if not PLDR.WritePopstarterIpconfigPair(root, ip_body, marker_body) then ok = false end
+  end
   if not write_if_changed(root.."/SMBCONFIG.DAT", PLDR.RenderSmbConfig(cfg)) then ok = false end
   return ok
 end
@@ -8591,13 +8758,13 @@ function PLDR.EnsurePopstarterUiAssets()
           end
           return false
         end
-        local ok_write, wrote = pcall(WriteBytesAtomicBounded, bytes, dest)
+        local ok_write, wrote = pcall(WriteBytesInPlace, bytes, dest)
         if not ok_write or not wrote then
           return false
         end
       else
         local src_size = GetFileSizeSafe(source)
-        local ok_copy, copied = pcall(CopyExternalAtomicBounded, source, dest, src_size)
+        local ok_copy, copied = pcall(CopyExternalInPlace, source, dest, src_size)
         if not ok_copy or not copied then
           return false
         end
@@ -9286,14 +9453,92 @@ local function IsUdpfsContiguousMask(octets)
   return true
 end
 
+function PLDR.ParseSharedIpconfig(text)
+  if type(text) ~= "string" then return nil end
+  local body = text:gsub("^\239\187\191", "")
+  for line in body:gmatch("[^\r\n]+") do
+    if not line:match("^%s*$") and not line:match("^%s*[#;]") then
+      local t1, t2, t3 = line:match("^%s*(%S+)%s*(%S*)%s*(%S*)")
+      local ip = (t1 ~= nil and t1 ~= "") and ParseUdpfsIPv4(t1) or nil
+      local mask = (t2 ~= nil and t2 ~= "") and ParseUdpfsIPv4(t2) or nil
+      local gw = (t3 ~= nil and t3 ~= "") and ParseUdpfsIPv4(t3) or nil
+      if ip == nil and mask == nil and gw == nil then
+        return nil
+      end
+      return { PS2_IP = ip, NETMASK = mask, GATEWAY = gw }
+    end
+  end
+  return nil
+end
+
+function PLDR.SharedNetConfig()
+  if type(doesFileExist) ~= "function" or type(GetFileSizeSafe) ~= "function"
+     or type(ReadWholeFile) ~= "function" then
+    return nil, nil
+  end
+  for _, card in ipairs({ "mc0:", "mc1:" }) do
+    local path = card.."/SYS-CONF/IPCONFIG.DAT"
+    local ok_ex, present = pcall(doesFileExist, path)
+    if ok_ex and present == true then
+      local ok_pend, pend = pcall(doesFileExist, path..".pldr-pending")
+      if ok_pend and pend == true then
+        return nil, path
+      end
+      local size = GetFileSizeSafe(path)
+      if size == nil or size < 1 or size > 120 then
+        return nil, path
+      end
+      local body = ReadWholeFile(path)
+      if type(body) ~= "string" or #body ~= size then
+        return nil, path
+      end
+      return PLDR.ParseSharedIpconfig(body), path
+    end
+  end
+  return nil, nil
+end
+
+function PLDR.NetConfig(base)
+  local src = (type(base) == "table") and base or ((type(PLDR.SMB) == "table") and PLDR.SMB or {})
+  local cfg
+  if type(PLDR.SmbCopy) == "function" then
+    cfg = PLDR.SmbCopy(src)
+  else
+    cfg = {}
+    for k, v in pairs(src) do cfg[k] = v end
+  end
+  local sources = {}
+  if cfg.DHCP ~= true then
+    local needs_shared = (tostring(cfg.PS2_IP or "") == "")
+      or (tostring(cfg.NETMASK or "") == "")
+      or (tostring(cfg.GATEWAY or "") == "")
+    if needs_shared then
+      local shared, shared_path = PLDR.SharedNetConfig()
+      if type(shared) == "table" then
+        for _, k in ipairs({ "PS2_IP", "NETMASK", "GATEWAY" }) do
+          if tostring(cfg[k] or "") == "" and type(shared[k]) == "string" and shared[k] ~= "" then
+            cfg[k] = shared[k]
+            sources[k] = shared_path or "SYS-CONF/IPCONFIG.DAT"
+          end
+        end
+      end
+    end
+  end
+  return cfg, sources
+end
+
 function PLDR.UdpfsStaticIp()
-  local c = PLDR.SMB or {}
+  local c = PLDR.NetConfig(PLDR.SMB)
   if c.DHCP == true then
     return nil, "UDPFS needs a static PS2 address. Turn off DHCP in Settings > SMB / Network."
   end
+  if tostring(c.PS2_IP or "") == "" and tostring(c.NETMASK or "") == "" then
+    return nil, "Set a static PS2 IP and netmask in Settings > SMB / Network, or in mc0:/SYS-CONF/IPCONFIG.DAT"
+  end
   local ip, ip_octets = ParseUdpfsIPv4(c.PS2_IP)
   local mask, mask_octets = ParseUdpfsIPv4(c.NETMASK)
-  local gw = ParseUdpfsIPv4(c.GATEWAY or "0.0.0.0")
+  local gw_raw = tostring(c.GATEWAY or "")
+  local gw = ParseUdpfsIPv4(gw_raw ~= "" and gw_raw or "0.0.0.0")
   if ip == nil or ip_octets[1] == 0 or ip_octets[1] == 127
      or ip_octets[1] >= 224 or (ip_octets[1] == 169 and ip_octets[2] == 254)
      or mask == nil or mask == "0.0.0.0" or mask == "255.255.255.255"
@@ -9329,7 +9574,6 @@ end
 -- A verified journal is written BEFORE a new config's final name is touched.
 -- Restart recovery checks both cards before applying per-file precedence.
 function PLDR.PrepareUdpfsConfig()
-  local ip, mask, gw = PLDR.UdpfsStaticIp()
   local pending_body = "POPSLoader UDPFS config pending\n"
   local function fail(message)
     if UI and UI.Notif_queue then UI.Notif_queue.add(message, "error") end
@@ -9353,6 +9597,7 @@ function PLDR.PrepareUdpfsConfig()
       end
     end
   end
+  local ip, mask, gw = PLDR.UdpfsStaticIp()
   if ip == nil then return fail(tostring(mask)) end
   local dest_dir = string.match(POPSTARTER_PACK_ROOT, "^(mc%d:)/").."/SYS-CONF"
   for _, name in ipairs({ "IPCONFIG.DAT", "UDPFSCONFIG.DAT" }) do
@@ -9366,18 +9611,8 @@ function PLDR.PrepareUdpfsConfig()
         local size = GetFileSizeSafe(effective)
         local body = nil
         if size ~= nil and size > 0 and size <= 120 then body = ReadWholeFile(effective) end
-        local a, b = nil, nil
-        if type(body) == "string" and #body == size then
-          body = body:gsub("^\239\187\191", "")
-          for line in body:gmatch("[^\r\n]+") do
-            if not line:match("^%s*$") and not line:match("^%s*[#;]") then
-              a, b = line:match("^%s*(%S+)%s+(%S+)")
-              a = ParseUdpfsIPv4(a); b = ParseUdpfsIPv4(b)
-              break
-            end
-          end
-        end
-        if a ~= ip or b ~= mask then
+        local parsed = (type(body) == "string" and #body == size) and PLDR.ParseSharedIpconfig(body) or nil
+        if parsed == nil or parsed.PS2_IP ~= ip or parsed.NETMASK ~= mask then
           return fail(PLDR.LFmt("UDPFS IPCONFIG.DAT conflicts with menu settings:\n%s\nEdit it to match %s %s (not overwritten)", effective, ip, mask))
         end
       end
@@ -9402,11 +9637,11 @@ function PLDR.PrepareUdpfsConfig()
         local dest = dest_dir.."/"..name
         local marker = dest..".pldr-pending"
         if not EnsureDirectory(dest_dir) or not doesFolderExist(dest_dir)
-           or not WriteBytesAtomicBounded(pending_body, marker)
+           or not WriteBytesInPlace(pending_body, marker)
            or GetFileSizeSafe(marker) ~= #pending_body or ReadWholeFile(marker) ~= pending_body then
           return fail(PLDR.LFmt("Could not write UDPFS configuration:\n%s", dest))
         end
-        if not WriteBytesAtomicBounded(body, dest) or ReadWholeFile(dest) ~= body then
+        if not WriteBytesInPlace(body, dest) or ReadWholeFile(dest) ~= body then
           cleanup(dest) -- journal remains if deletion fails, including across restart
           return fail(PLDR.LFmt("Could not write UDPFS configuration:\n%s", dest))
         end
@@ -9452,8 +9687,7 @@ end
 -- asked for one (DHCP), and the hidden DNS field falls back to the gateway, which answers names on
 -- a home network. Without this a manual address had no name server at all.
 function PLDR._U.cfg()
-  local c = {}
-  for k, v in pairs(type(PLDR.SMB) == "table" and PLDR.SMB or {}) do c[k] = v end
+  local c = PLDR.NetConfig()
   if c.DHCP ~= true and tostring(c.PS2_IP or "") == "" then c.DHCP = true end
   if tostring(c.DNS or "") == "" then c.DNS = c.GATEWAY end
   return c
@@ -9587,16 +9821,17 @@ function PLDR.InitSMBPopsRoot(report)
   -- WHICH long wait is happening (link vs DHCP take up to 30 s each) -- one frozen
   -- "Connecting..." frame through the whole bring-up read as a hang and invited a
   -- power-cycle. The handshake (connectSMB) then attributes its own failures.
+  local net_cfg = PLDR.NetConfig()
   if type(System.smbNetUp) == "function" then
-    pcall(report, (type(PLDR.SMB) == "table" and PLDR.SMB.DHCP == true)
+    pcall(report, (net_cfg.DHCP == true)
                   and "Waiting for link + DHCP lease..." or "Waiting for network link...", 0.3)
-    local up_ok, up_err = System.smbNetUp(PLDR.SMB)
+    local up_ok, up_err = System.smbNetUp(net_cfg)
     if not up_ok then
       return nil, tostring(up_err or "NO_LINK")
     end
   end
   pcall(report, "Logging on to the share...", 0.42)
-  local ok, dev_or_err, extra = System.connectSMB(PLDR.SMB)
+  local ok, dev_or_err, extra = System.connectSMB(net_cfg)
   if not ok then
     -- connectSMB does LOGON+ECHO BEFORE the share check, so a post-LOGON failure
     -- (ECHO_FAIL / NO_SHARE / SHARE_FAIL) returns with a session already logged on. Tear
