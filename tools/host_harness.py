@@ -3583,7 +3583,45 @@ t75 = E("""function()
   assert(PLDR.SyncSmbDat())
   local marker_removed = FAKEFS.files["mc0:/POPSTARTER/ipconfig_inherited.txt"] == nil
 
-  -- 5. ApplySmbModules writes marker when inheriting; RemoveSmbModules deletes it on both cards.
+  -- 5. Partial write failures preserve the previous IPCONFIG.DAT / marker pair so
+  -- inherited addresses are never pinned on reload.
+  PLDR.SMB.PS2_IP, PLDR.SMB.NETMASK, PLDR.SMB.GATEWAY = "", "", ""
+  FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT"] = "192.168.1.50 255.255.255.0 192.168.1.1\\n"
+  assert(PLDR.SyncSmbDat())
+  -- 5a. Marker write fails when updating inherited IP -> IPCONFIG.DAT stays at .50 and unpinned.
+  FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT"] = "192.168.1.88 255.255.255.0 192.168.1.1\\n"
+  local saved_open = System.openFile
+  System.openFile = function(path, mode)
+    if mode ~= FREAD and tostring(path):find("ipconfig_inherited.txt", 1, true) then return -1 end
+    return saved_open(path, mode)
+  end
+  local fail_marker = (PLDR.SyncSmbDat() == false)
+  System.openFile = saved_open
+  local dat_after_mfail = PLDR.LoadPopstarterDat()
+  local mfail_safe = fail_marker and FAKEFS.files["mc0:/POPSTARTER/IPCONFIG.DAT"] == "192.168.1.50 255.255.255.0 192.168.1.1"
+    and dat_after_mfail.PS2_IP == nil
+  -- 5b. IPCONFIG.DAT write fails when updating inherited IP -> old marker restored, reload stays unpinned.
+  System.openFile = function(path, mode)
+    if mode ~= FREAD and tostring(path):find("POPSTARTER/IPCONFIG.DAT", 1, true) then return -1 end
+    return saved_open(path, mode)
+  end
+  local fail_ip = (PLDR.SyncSmbDat() == false)
+  System.openFile = saved_open
+  local dat_after_ipfail = PLDR.LoadPopstarterDat()
+  local ipfail_safe = fail_ip and FAKEFS.files["mc0:/POPSTARTER/IPCONFIG.DAT"] == "192.168.1.50 255.255.255.0 192.168.1.1"
+    and dat_after_ipfail.PS2_IP == nil
+  -- 5c. Marker delete fails when switching to explicit settings -> previous IPCONFIG.DAT restored.
+  PLDR.SMB.PS2_IP, PLDR.SMB.NETMASK, PLDR.SMB.GATEWAY = "192.168.1.70", "255.255.255.0", "192.168.1.1"
+  local saved_rm = System.removeFile
+  System.removeFile = function(path)
+    if tostring(path):find("ipconfig_inherited.txt", 1, true) then return -1 end
+    return saved_rm(path)
+  end
+  local fail_rm = (PLDR.SyncSmbDat() == false)
+  System.removeFile = saved_rm
+  local rmfail_safe = fail_rm and FAKEFS.files["mc0:/POPSTARTER/IPCONFIG.DAT"] == "192.168.1.50 255.255.255.0 192.168.1.1"
+
+  -- 6. ApplySmbModules writes marker when inheriting; RemoveSmbModules deletes it on both cards.
   PLDR.SMB.PS2_IP, PLDR.SMB.NETMASK, PLDR.SMB.GATEWAY = "", "", ""
   FAKEFS.files["mc1:/POPSTARTER/ipconfig_inherited.txt"] = "stale"
   local applied = PLDR.ApplySmbModules() == true
@@ -3595,9 +3633,10 @@ t75 = E("""function()
   for _, n in ipairs(PLDR.SMB_IRX_FILES) do EMBEDDED[n] = saved_emb[n] end
   PLDR.SMB = saved_smb; FAKEFS.files = saved_files
   return wrote_both and unpinned and propagated and partial_ok and hand_wins
-     and marker_removed and applied and apply_marker and cleaned_both,
+     and marker_removed and mfail_safe and ipfail_safe and rmfail_safe and applied and apply_marker and cleaned_both,
      "wrote="..tostring(wrote_both).." unpin="..tostring(unpinned).." prop="..tostring(propagated)
      .." part="..tostring(partial_ok).." hand="..tostring(hand_wins).." rm="..tostring(marker_removed)
+     .." mfail="..tostring(mfail_safe).." ipfail="..tostring(ipfail_safe).." rmfail="..tostring(rmfail_safe)
      .." app="..tostring(applied).." appm="..tostring(apply_marker).." cln="..tostring(cleaned_both)
 end""")()
 check("T75 derived POPSTARTER/IPCONFIG.DAT marker stays dynamic, yields to hand edits, and cleans up (#691)", t75)

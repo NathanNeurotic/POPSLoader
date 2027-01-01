@@ -8028,7 +8028,7 @@ function UI._SmbFallbackOctets(field_key, draft, shared)
     shared and shared.PS2_IP,
     shared and shared.GATEWAY,
   }
-  for i = 1, #candidates do
+  for i = 1, 5 do
     local parsed = UI.AddressEditor._ParseOctets(candidates[i])
     if parsed ~= nil then
       return { parsed[1], parsed[2], parsed[3], last }

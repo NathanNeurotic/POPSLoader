@@ -23,10 +23,12 @@ The old USB-first mode is removed. Physical-console status is
    Set **POPSTARTER Path** if needed. The temporary menu `udpfs:` mount is
    discarded when POPStarter resets the IOP, so it cannot supply that ELF.
 4. In **Settings > SMB / Network**, disable DHCP and set the console's
-   static PS2 IP, contiguous netmask and optional gateway (a blank gateway is
-   treated as `0.0.0.0`), or leave any of those three fields blank to fall back
-   to `mc0:/SYS-CONF/IPCONFIG.DAT` (then `mc1:`), matching NHDDL. The server
-   must be on the same subnet; the runtime does not route through the gateway.
+   static PS2 IP, contiguous netmask and optional gateway, or leave any of those
+   three fields blank to fall back to `mc0:/SYS-CONF/IPCONFIG.DAT` (then
+   `mc1:`), matching NHDDL. A blank menu gateway inherits the gateway from that
+   shared file when present, and defaults to `0.0.0.0` only if it remains blank
+   after fallback. The server must be on the same subnet; the runtime does not
+   route through the gateway.
 5. Enable the **POPSTARTER Folder** on a memory card. Select
    **Ethernet > UDPFS**, then a game. POPSLoader installs the embedded released
    pair into `mc?:/POPSTARTER/usbd.irx` and `usbhdfsd.irx` before handoff,
@@ -117,9 +119,9 @@ UDPFS has no port, share, user or password to set. The menu and the game driver
 both use UDP port 62966, fixed on both sides, and find the server by broadcast on
 the PS2's subnet. Only the PS2 IP, netmask and gateway in **Settings > SMB /
 Network** apply to UDPFS (any blank field falls back to `mc0:` then
-`mc1:/SYS-CONF/IPCONFIG.DAT` when DHCP is off, and a blank gateway defaults to
-`0.0.0.0`); Server IP, Port, Share, User, Password and **SMB
-Modules** are for SMB only.
+`mc1:/SYS-CONF/IPCONFIG.DAT` when DHCP is off, and a gateway that remains blank
+after fallback defaults to `0.0.0.0`); Server IP, Port, Share, User, Password
+and **SMB Modules** are for SMB only.
 
 Opening UDPFS waits for the network link, then looks for the server, and keeps
 looking in the background. If the server has not answered, the page opens empty

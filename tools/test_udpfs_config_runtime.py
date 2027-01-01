@@ -190,6 +190,21 @@ scenarios = {
       local ip = PLDR.UdpfsStaticIp()
       assert(ip == nil and not read_mc0)
     """,
+    "pending-journaled SYS-CONF IPCONFIG.DAT is ignored and cleaned before resolution": r"""
+      PLDR.SMB = { DHCP = false, PS2_IP = "192.168.1.50", NETMASK = "255.255.255.0", GATEWAY = "" }
+      FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT"] = "192.168.1.50 255.255.255.0 192.168.1.1\n"
+      FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT.pldr-pending"] = "POPSLoader UDPFS config pending\n"
+      FAKEFS.files["mc1:/SYS-CONF/IPCONFIG.DAT"] = "192.168.1.50 255.255.255.0 192.168.1.9\n"
+      local shared = PLDR.SharedNetConfig()
+      assert(shared == nil, "pending file must not be inherited or fall through to mc1")
+      local ip, mask, gw = PLDR.UdpfsStaticIp()
+      assert(ip == "192.168.1.50" and mask == "255.255.255.0" and gw == "0.0.0.0", tostring(gw))
+      FAKEFS.files["mc1:/SYS-CONF/IPCONFIG.DAT"] = nil
+      assert(PLDR.PrepareUdpfsConfig())
+      assert(FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT"] == "192.168.1.50 255.255.255.0 0.0.0.0\n",
+             tostring(FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT"]))
+      assert(FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT.pldr-pending"] == nil)
+    """,
 }
 for name, script in scenarios.items():
     vm = boot()

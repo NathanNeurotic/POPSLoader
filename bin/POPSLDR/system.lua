@@ -8391,6 +8391,37 @@ function PLDR.SyncIpconfigInheritedMarker(root, marker_body)
   return WriteBytesInPlace(marker_body, dest)
 end
 
+-- Update IPCONFIG.DAT and its sibling inherited-key marker as a consistent pair
+-- so a partial write failure cannot turn inherited addresses into explicit config
+-- on reload. Never deletes IPCONFIG.DAT (ip_body == nil leaves existing files alone).
+function PLDR.WritePopstarterIpconfigPair(root, ip_body, marker_body)
+  if ip_body == nil then return true, nil end
+  local ip_dest = root.."/IPCONFIG.DAT"
+  local marker_dest = root.."/"..PLDR.IPCONFIG_INHERITED_MARKER
+  local old_ip = ReadWholeFile(ip_dest)
+  local old_marker = ReadWholeFile(marker_dest)
+  if marker_body ~= nil then
+    if not PLDR.SyncIpconfigInheritedMarker(root, marker_body) then
+      return false, marker_dest
+    end
+    if old_ip ~= ip_body and not WriteBytesInPlace(ip_body, ip_dest) then
+      pcall(PLDR.SyncIpconfigInheritedMarker, root, old_marker)
+      return false, ip_dest
+    end
+  else
+    if old_ip ~= ip_body and not WriteBytesInPlace(ip_body, ip_dest) then
+      return false, ip_dest
+    end
+    if not PLDR.SyncIpconfigInheritedMarker(root, nil) then
+      if old_ip ~= nil and old_ip ~= ip_body then
+        pcall(WriteBytesInPlace, old_ip, ip_dest)
+      end
+      return false, marker_dest
+    end
+  end
+  return true, nil
+end
+
 -- Read both files from wherever the pack actually is (mc0 preferred, mc1 fallback,
 -- matching POPSTARTER's own per-file order). Returns a partial config -- only keys
 -- actually present on the card -- plus the root it read from, or nil when there is
@@ -8505,10 +8536,8 @@ function PLDR.ApplySmbModules(progress)
   step(#PLDR.SMB_IRX_FILES + 1, "IPCONFIG.DAT")
   local ip_dest = POPSTARTER_PACK_ROOT.."/IPCONFIG.DAT"
   if ip_body ~= nil then
-    if not WriteBytesInPlace(ip_body, ip_dest) then return PLDR.McWriteFailed(ip_dest) end
-    if not PLDR.SyncIpconfigInheritedMarker(POPSTARTER_PACK_ROOT, marker_body) then
-      return PLDR.McWriteFailed(POPSTARTER_PACK_ROOT.."/"..PLDR.IPCONFIG_INHERITED_MARKER)
-    end
+    local pair_ok, failed_dest = PLDR.WritePopstarterIpconfigPair(POPSTARTER_PACK_ROOT, ip_body, marker_body)
+    if not pair_ok then return PLDR.McWriteFailed(failed_dest or ip_dest) end
   end
   -- SMBCONFIG.DAT: generated from the current settings, but NEVER blanked. Same
   -- rule as IPCONFIG.DAT above -- nil means "nothing worth writing", so leave any
@@ -8677,10 +8706,9 @@ function PLDR.SyncSmbDat()
   end
   local ok = true
   local ip_body = PLDR.RenderSmbIpconfig(cfg)
-  if not write_if_changed(root.."/IPCONFIG.DAT", ip_body) then ok = false end
   if ip_body ~= nil then
     local marker_body = PLDR.BuildIpconfigInheritedMarker(ip_body, net_sources)
-    if not PLDR.SyncIpconfigInheritedMarker(root, marker_body) then ok = false end
+    if not PLDR.WritePopstarterIpconfigPair(root, ip_body, marker_body) then ok = false end
   end
   if not write_if_changed(root.."/SMBCONFIG.DAT", PLDR.RenderSmbConfig(cfg)) then ok = false end
   return ok
@@ -9452,6 +9480,10 @@ function PLDR.SharedNetConfig()
     local path = card.."/SYS-CONF/IPCONFIG.DAT"
     local ok_ex, present = pcall(doesFileExist, path)
     if ok_ex and present == true then
+      local ok_pend, pend = pcall(doesFileExist, path..".pldr-pending")
+      if ok_pend and pend == true then
+        return nil, path
+      end
       local size = GetFileSizeSafe(path)
       if size == nil or size < 1 or size > 120 then
         return nil, path
@@ -9542,7 +9574,6 @@ end
 -- A verified journal is written BEFORE a new config's final name is touched.
 -- Restart recovery checks both cards before applying per-file precedence.
 function PLDR.PrepareUdpfsConfig()
-  local ip, mask, gw = PLDR.UdpfsStaticIp()
   local pending_body = "POPSLoader UDPFS config pending\n"
   local function fail(message)
     if UI and UI.Notif_queue then UI.Notif_queue.add(message, "error") end
@@ -9566,6 +9597,7 @@ function PLDR.PrepareUdpfsConfig()
       end
     end
   end
+  local ip, mask, gw = PLDR.UdpfsStaticIp()
   if ip == nil then return fail(tostring(mask)) end
   local dest_dir = string.match(POPSTARTER_PACK_ROOT, "^(mc%d:)/").."/SYS-CONF"
   for _, name in ipairs({ "IPCONFIG.DAT", "UDPFSCONFIG.DAT" }) do
