@@ -124,7 +124,20 @@ Navigate POPSLoader using a standard PS2 controller.
 | **R2** | Toggle uppercase / symbols — letters shift to UPPERCASE, and the digit/bracket keys type `@ # $ % ^ * " < > \| { } ~ \`` (for usernames, hidden shares ending `$`, and symbol passwords). The on-screen label always names the mode R2 will **switch to**. |
 | **Circle (O)** | Close the keyboard. With unsaved typing it asks for a **second press** (within ~1.5 s) before discarding |
 
-The keyboard opens **uppercase with the cursor on the first letter row** and the **number row sits at the top**. The layout itself (QWERTY / DVORAK / ABC / AZERTY / QWERTZ / ABNT) is picked in *Settings → Startup → Keyboard Layout*.
+The keyboard opens **uppercase with the cursor on the first letter row** and the **number row sits at the top**. Up/Down moves to the nearest key by horizontal position with a sticky column anchor so moving across shorter action rows returns to the same column; Left/Right repeat when held inside editors, and extra intra-frame polls catch quick taps. The layout itself (QWERTY / DVORAK / ABC / AZERTY / QWERTZ / ABNT) is picked in *Settings → Startup → Keyboard Layout*.
+
+### IPv4 Address Editor (Settings network addresses)
+
+**PS2 IP**, **Netmask**, **Gateway**, and IPv4 **Server IP** rows open a four-octet address editor instead of the full keyboard (non-IP Server values and Port/Share/User/Password stay on the keyboard).
+
+| Button | Action |
+| :--- | :--- |
+| **Left / Right** | Select one of the four octets (wraps; repeats when held) |
+| **Up / Down** | Increase or decrease the selected octet by 1 (wraps 0-255; hold repeat speeds up after ~1 s). On **Netmask**, steps through valid subnet mask octets (`0, 128, 192, 224, 240, 248, 252, 254, 255`) |
+| **L1 / R1** | Decrease / increase by 10 (or one netmask step on **Netmask**) |
+| **Square (□)** | Clear the field to blank (returns PS2 IP / Netmask / Gateway to `mc0:/SYS-CONF/IPCONFIG.DAT` fallback) |
+| **Cross (X) / Start** | Save the value to the Settings draft (Circle on a Japanese-ROM console) |
+| **Circle (O)** | Cancel without saving; asks for a second press (within ~1.5 s) if edited |
 
 ---
 
@@ -182,7 +195,7 @@ Browse and launch PS1 games from an **SMBv1** network share via the **SMB** caro
 | Setting | Default | What it does |
 | :--- | :--- | :--- |
 | **SMB modules** | Not installed | Installs the in-game SMB streaming pack (6 IRX + `SMBCONFIG.DAT`/`IPCONFIG.DAT`) into `mc:/POPSTARTER` on Save. Turning it **off removes those 8 files from BOTH memory card slots** — POPSTARTER reads mc0 with a per-file mc1 fallback, so a half-removal would leave it still finding modules and a stale `SMBCONFIG.DAT` holding your server, share and plaintext password. **Required to LAUNCH games** — browsing works without it, and the loader warns (and blocks a launch) when it's missing. Interlocked with the *POPSTARTER Memory Card Folder* toggle. |
-| **IP assignment** | Static | DHCP or Static, and this controls **browsing only**. POPSTARTER cannot obtain an address itself, so the **PS2 IP / Netmask / Gateway** rows must be filled in either way — they are what gets written to `IPCONFIG.DAT` for the game to use. Nothing is invented for you; blank means blank. |
+| **IP assignment** | Static | DHCP or Static, and this controls **browsing only**. POPSTARTER cannot obtain an address itself, so the **PS2 IP / Netmask / Gateway** values must be available either in Settings or in `mc0:/SYS-CONF/IPCONFIG.DAT` (then `mc1:`, matching NHDDL). When DHCP is off, any blank PS2 IP, Netmask or Gateway field falls back individually to `SYS-CONF/IPCONFIG.DAT` and displays `<value> (IPCONFIG.DAT)` in Settings; a blank gateway is treated as `0.0.0.0` for UDPFS. Inherited values written to `mc?:/POPSTARTER/IPCONFIG.DAT` are tracked by a sibling `ipconfig_inherited.txt` marker so edits to `SYS-CONF/IPCONFIG.DAT` propagate on the next boot, while a hand-edited `POPSTARTER/IPCONFIG.DAT` still takes precedence. Nothing is invented when no shared file exists; blank stays blank. |
 | **Server IP** | *(blank)* | The SMB server's IP address. (NetBIOS names are not supported — use the IP.) **No defaults are supplied for any network field.** They used to be pre-filled with a guessed home-LAN layout, which read as configuration the user had chosen and hid the real values; on first run every field is now empty, and existing `IPCONFIG.DAT`/`SMBCONFIG.DAT` on the memory card are loaded instead. |
 | **Port** | *(blank)* | The server's SMB TCP port. **Stock SMB servers listen on 445**; leave blank and POPSTARTER uses 445. Written into `SMBCONFIG.DAT` as `SERVER:PORT` — **always explicit**, including `:445`, because these files are read back as well as written. |
 | **Share** | *(blank)* | The share name. **Leave it blank** and the SMB page lists the server's shares in an in-app picker; your choice is saved. |
@@ -201,7 +214,7 @@ Share layout: `\\server\share\POPS\Game.VCD` (plus the usual POPS support files)
 **Settings → About → Check for Updates** installs a newer build without a PC.
 
 *   **What it follows:** an official release looks for the latest official release. A rolling build looks for the newest rolling build.
-*   **What it needs:** a network adapter with a cable, working network settings under *Settings → SMB / Network* (leave the PS2 address blank to ask the router), and a console clock that is set (see *Date and Time*), because the secure connection checks dates.
+*   **What it needs:** a network adapter with a cable, working network settings under *Settings → SMB / Network* (leave the PS2 address blank to use `mc0:`/`mc1:/SYS-CONF/IPCONFIG.DAT` if present, or ask the router via DHCP), and a console clock that is set (see *Date and Time*), because the secure connection checks dates.
 *   **Where POPSLoader must be installed:** `POPSLOADER.ELF` on a memory card or a USB / MX4SIO / MMCE drive. A copy started from the internal HDD cannot update itself; replace that file by hand.
 *   **How it writes:** the new file is downloaded into memory and checked against the release's `SHA256SUMS.txt` first. Only then is it written straight over the running `POPSLOADER.ELF`. There is no second file and no backup copy, so keep the release ZIP or another launcher at hand: if the write is interrupted, copy `POPSLOADER.ELF` to the device again. A memory card without enough free space is refused before anything is written.
 *   **If UDPFS is using the network adapter:** POPSLoader offers to relaunch itself, which frees the adapter. Choose *Relaunch*, then run the check again.

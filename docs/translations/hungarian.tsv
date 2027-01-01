@@ -454,3 +454,8 @@ Relaunch
 UDPFS is using the network adapter.\nRelaunch POPSLoader now to free it?	
 Could not write %s\nCheck the memory card	
 Not enough free space on the memory card\nFree up %d KB on %s (%d KB free now)	
+Blank uses mc0:/SYS-CONF/IPCONFIG.DAT	
+Clear	
+Left/Right: select   Up/Down: +/-1   L1/R1: +/-10	
+Left/Right: select   Up/Down: change	
+Set a static PS2 IP and netmask in Settings > SMB / Network, or in mc0:/SYS-CONF/IPCONFIG.DAT	

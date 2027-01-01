@@ -1,4 +1,9 @@
 [Unreleased]
+- New: four-octet IPv4 address editor for PS2 IP, Netmask, Gateway, and IPv4 Server IP in Settings > SMB / Network (Left/Right select octet, Up/Down +/-1 with accelerating hold repeat, L1/R1 -10/+10, valid subnet-mask octet stepping on Netmask, Square clears to blank, Cross/Start saves, Circle asks twice if edited) (#691). Not tested on a PS2.
+- New: blank PS2 IP, Netmask, and Gateway fields fall back individually to mc0: then mc1:/SYS-CONF/IPCONFIG.DAT (matching NHDDL) when DHCP is off, across UDPFS, SMB, updater/clock sync, POPStarter launch checks, and Settings row display; inherited POPSTARTER/IPCONFIG.DAT writes track a sibling ipconfig_inherited.txt marker so edits to SYS-CONF/IPCONFIG.DAT propagate while hand-edited POPSTARTER/IPCONFIG.DAT files still win (#691). Not tested on a PS2.
+- Fix: on-screen keyboard Up/Down navigation now picks the nearest key by horizontal center with a sticky column anchor instead of shifting sideways across rows of different widths; caches layout geometry and colors, skips building and drawing the hidden Settings page underneath while an editor is open, latches mid-frame taps via UI.Pad.Poll(), and enables faster Left/Right repeat inside editors (#691). Not tested on a PS2.
+- Fix: a blank Gateway is now accepted as 0.0.0.0 for UDPFS static IP validation instead of rejecting an omitted gateway (#691). Not tested on a PS2.
+- Translations: added FR/DE/PT/ES/IT strings for the IPv4 address editor and IPCONFIG.DAT fallback and refreshed docs/translations/slovak-remaining.xlsx (18 remaining Slovak rows, #605 / #691). Not tested on a PS2.
 
 [1.4.8] - November 26th, 2026
 - Fix: UDPFS keeps looking for the server once the network link is up, so games appear without a restart; the page opens even before the server answers and says "UDPFS server unavailable" or "No .VCD games found". Not tested on a PS2.

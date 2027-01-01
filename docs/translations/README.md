@@ -22,9 +22,9 @@ Two maintainer edits were made on import, pending SVKghost's confirmation:
 The full current catalog is [slovak.xlsx](slovak.xlsx?raw=true) (the **Slovak**
 sheet name is what the importer reads). SVKghost returned the 33 updater and
 network strings on November 27, 2026, and changed the keyboard DEL key to `MAŽ`.
-[slovak-remaining.xlsx](slovak-remaining.xlsx?raw=true) now contains only the 13
-rows added since then (clock, memory-card space and UDPFS relaunch messages)
-whose Slovak cells are still blank. Existing nonblank entries are treated as
+[slovak-remaining.xlsx](slovak-remaining.xlsx?raw=true) now contains only the 18
+rows added since then (clock, memory-card space, UDPFS relaunch, IPv4 address
+editor and `IPCONFIG.DAT` fallback messages) whose Slovak cells are still blank. Existing nonblank entries are treated as
 complete, including technical labels intentionally identical to English. Excel
 can trim a leading space from a cell; the importer restores it for keys that
 start with one.

@@ -3168,6 +3168,440 @@ t69 = E("""function()
 end""")()
 check("T69 error/warning toasts hold before fading; info toasts fade as before", t69)
 
+# T70 Dedicated IPv4 octet editor (#691): routes IPv4 fields to AddressEditor,
+# leaves PORT/SHARE/non-IP SERVER on PathEditor, wraps octets, steps netmasks
+# through valid mask values, clears to blank, and guards unsaved BACK.
+t70 = E("""function()
+  local E = UI.Pad.Events
+  local saved_smb = PLDR.SmbCopy(PLDR.SMB)
+  local saved_draft = UI.SmbDraft
+  local saved_dirty = UI.SmbDirty
+  local saved_notifs = UI.Notif_queue.msg
+  local saved_files = FAKEFS.files
+  FAKEFS.files = {}
+  UI.Notif_queue.msg = {}
+  PLDR.SMB = PLDR.SmbDefaults()
+  UI.SyncSettingsDraftFromRuntime()
+
+  local function field_of(key)
+    for i = 1, #PLDR.SMB_FIELDS do
+      if PLDR.SMB_FIELDS[i].key == key then return PLDR.SMB_FIELDS[i] end
+    end
+  end
+  local function step_addr(ev)
+    for k in pairs(E) do E[k] = false end
+    if ev then E[ev] = true end
+    UI.AddressEditor.HandleInput()
+    for k in pairs(E) do E[k] = false end
+  end
+
+  -- Blank PS2_IP opens AddressEditor with derived starting octets; untouched BACK closes without mutating draft.
+  UI.SmbFieldOpenEditor(field_of("PS2_IP"))
+  local opens_addr = UI.AddressEditor.active and not UI.PathEditor.active
+  local seed_ok = UI.AddressEditor._CurrentValue() == "192.168.1.10"
+  UI.AddressEditor.Draw()
+  step_addr("BACK")
+  local untouched_closes = (not UI.AddressEditor.active) and UI.SmbDraft.PS2_IP == "" and PLDR.SMB.PS2_IP == ""
+
+  -- Edit octets: LEFT wraps 1->4, R1 +10, L1 -10, DOWN wraps 0->255, CONFIRM saves.
+  UI.SmbFieldOpenEditor(field_of("PS2_IP"))
+  step_addr("NAV_LEFT")          -- sel 4 (10)
+  step_addr("R1")                -- 20
+  step_addr("NAV_UP")            -- 21
+  step_addr("NAV_RIGHT")         -- wrap 4->1 (192)
+  step_addr("L1")                -- 182
+  step_addr("NAV_DOWN")          -- 181
+  step_addr("CONFIRM")
+  local ip_saved = (not UI.AddressEditor.active) and UI.SmbDraft.PS2_IP == "181.168.1.21"
+
+  -- Wrap check 0 -> 255 -> 0 and edited BACK discard guard (requires 2nd BACK).
+  UI.SmbFieldOpenEditor(field_of("PS2_IP"))
+  UI.AddressEditor.octets = { 0, 0, 0, 255 }
+  UI.AddressEditor.sel = 1
+  step_addr("NAV_DOWN")          -- 0 -> 255
+  step_addr("NAV_LEFT")          -- sel 4 (255)
+  step_addr("NAV_UP")            -- 255 -> 0
+  local wrap_ok = UI.AddressEditor._CurrentValue() == "255.0.0.0"
+  step_addr("BACK")              -- first BACK warns, stays open
+  local back_guarded = UI.AddressEditor.active and #UI.Notif_queue.msg > 0
+  step_addr("BACK")              -- second BACK closes without saving
+  local back_discards = (not UI.AddressEditor.active) and UI.SmbDraft.PS2_IP == "181.168.1.21"
+
+  -- SQUARE clears to blank and START saves "".
+  UI.SmbFieldOpenEditor(field_of("PS2_IP"))
+  step_addr("SQUARE")
+  UI.AddressEditor.Draw()
+  local cleared_preview = UI.AddressEditor.cleared and UI.AddressEditor._CurrentValue() == ""
+  step_addr("START")
+  local clear_saved = (not UI.AddressEditor.active) and UI.SmbDraft.PS2_IP == ""
+
+  -- NETMASK steps strictly through valid mask octets {0,128,192,224,240,248,252,254,255}.
+  UI.SmbFieldOpenEditor(field_of("NETMASK"))
+  local mask_seed = UI.AddressEditor.is_mask and UI.AddressEditor._CurrentValue() == "255.255.255.0"
+  step_addr("NAV_LEFT")          -- sel 4 (0)
+  step_addr("NAV_UP")            -- 128
+  step_addr("R1")                -- 192
+  step_addr("NAV_DOWN")          -- 128
+  step_addr("L1")                -- 0
+  step_addr("NAV_DOWN")          -- wraps to 255
+  local mask_step_ok = UI.AddressEditor._CurrentValue() == "255.255.255.255"
+  -- Non-standard octet snaps to valid mask value.
+  UI.AddressEditor.octets[4] = 200
+  step_addr("NAV_UP")
+  local mask_snap_ok = UI.AddressEditor.octets[4] == 224
+  UI.AddressEditor.Close()
+
+  -- GATEWAY and blank/IPv4 SERVER open AddressEditor; PORT, SHARE, non-IP SERVER stay on PathEditor.
+  UI.SmbFieldOpenEditor(field_of("GATEWAY"))
+  local gw_addr = UI.AddressEditor.active; UI.AddressEditor.Close()
+  UI.SmbFieldOpenEditor(field_of("SERVER"))
+  local srv_blank_addr = UI.AddressEditor.active; UI.AddressEditor.Close()
+  UI.SmbDraft.SERVER = "fileserver.local"
+  UI.SmbFieldOpenEditor(field_of("SERVER"))
+  local srv_host_kbd = UI.PathEditor.active and not UI.AddressEditor.active; UI.PathEditor.Close()
+  UI.SmbFieldOpenEditor(field_of("PORT"))
+  local port_kbd = UI.PathEditor.active and not UI.AddressEditor.active; UI.PathEditor.Close()
+  UI.SmbFieldOpenEditor(field_of("SHARE"))
+  local share_kbd = UI.PathEditor.active and not UI.AddressEditor.active; UI.PathEditor.Close()
+
+  PLDR.SMB = saved_smb; UI.SmbDraft = saved_draft; UI.SmbDirty = saved_dirty
+  UI.Notif_queue.msg = saved_notifs; FAKEFS.files = saved_files
+  UI.SyncSettingsDraftFromRuntime()
+
+  return opens_addr and seed_ok and untouched_closes and ip_saved and wrap_ok
+     and back_guarded and back_discards and cleared_preview and clear_saved
+     and mask_seed and mask_step_ok and mask_snap_ok and gw_addr and srv_blank_addr
+     and srv_host_kbd and port_kbd and share_kbd,
+     "opens="..tostring(opens_addr).." seed="..tostring(seed_ok).." untouched="..tostring(untouched_closes)
+     .." saved="..tostring(ip_saved).." wrap="..tostring(wrap_ok).." back_g="..tostring(back_guarded)
+     .." back_d="..tostring(back_discards).." clr="..tostring(cleared_preview).." clr_s="..tostring(clear_saved)
+     .." mseed="..tostring(mask_seed).." mstep="..tostring(mask_step_ok).." msnap="..tostring(mask_snap_ok)
+     .." gw="..tostring(gw_addr).." srv_b="..tostring(srv_blank_addr).." srv_h="..tostring(srv_host_kbd)
+     .." port="..tostring(port_kbd).." share="..tostring(share_kbd)
+end""")()
+check("T70 AddressEditor handles IPv4/netmask octets, wrapping, clear, discard guard, and routing (#691)", t70)
+
+# T71 PathEditor geometric Up/Down navigation with sticky horizontal anchor (#691).
+t71 = E("""function()
+  local E = UI.Pad.Events
+  local saved_layout = UI.KeyboardLayoutDraft
+  local function step_kbd(ev)
+    for k in pairs(E) do E[k] = false end
+    if ev then E[ev] = true end
+    UI.PathEditor.HandleInput()
+    for k in pairs(E) do E[k] = false end
+  end
+
+  -- All layouts produce valid geometry.
+  local all_geom_ok = true
+  for _, name in ipairs(UI.PathEditor.layout_order) do
+    local g = UI.PathEditor._GetLayoutGeometry(name)
+    if type(g) ~= "table" or #g < 6 then all_geom_ok = false end
+  end
+
+  UI.KeyboardLayoutDraft = "QWERTY"
+  UI.PathEditor.Open("Test", "", function() end)
+  -- Starts at row 2 col 1 ('q'); moving UP into 12-key row 1 lands on '1' (col 2), directly above 'q'.
+  local start_q = UI.PathEditor._CurrentKey() == "q"
+  step_kbd("NAV_UP")
+  local up_to_1 = UI.PathEditor.row == 1 and UI.PathEditor.col == 2 and UI.PathEditor._CurrentKey() == "1"
+  step_kbd("NAV_DOWN")
+  local back_to_q = UI.PathEditor.row == 2 and UI.PathEditor.col == 1 and UI.PathEditor._CurrentKey() == "q"
+
+  -- Move to 'p' (row 2 col 10), walk down through CLR (row 6 col 3) and DONE (row 7 col 2),
+  -- then walk back up: sticky anchor_x must return to 'p' (row 2 col 10), not shift left!
+  step_kbd("NAV_LEFT") -- wraps col 1 -> col 10 ('p'), resets anchor_x
+  local on_p = UI.PathEditor.row == 2 and UI.PathEditor.col == 10 and UI.PathEditor._CurrentKey() == "p"
+  for _ = 1, 5 do step_kbd("NAV_DOWN") end
+  local on_done = UI.PathEditor.row == 7 and UI.PathEditor._CurrentKey() == "DONE"
+  for _ = 1, 5 do step_kbd("NAV_UP") end
+  local returned_to_p = UI.PathEditor.row == 2 and UI.PathEditor.col == 10 and UI.PathEditor._CurrentKey() == "p"
+
+  -- Moving LEFT resets anchor_x so subsequent vertical travel tracks the new column.
+  step_kbd("NAV_LEFT") -- 'o' (col 9)
+  local anchor_cleared = UI.PathEditor.anchor_x == nil
+  step_kbd("NAV_DOWN"); step_kbd("NAV_UP")
+  local stayed_on_o = UI.PathEditor.row == 2 and UI.PathEditor.col == 9 and UI.PathEditor._CurrentKey() == "o"
+
+  UI.PathEditor.Draw()
+  UI.PathEditor.Close()
+  UI.KeyboardLayoutDraft = saved_layout
+  return all_geom_ok and start_q and up_to_1 and back_to_q and on_p and on_done
+     and returned_to_p and anchor_cleared and stayed_on_o,
+     "geom="..tostring(all_geom_ok).." q="..tostring(start_q).." up1="..tostring(up_to_1)
+     .." backq="..tostring(back_to_q).." p="..tostring(on_p).." done="..tostring(on_done)
+     .." retp="..tostring(returned_to_p).." clr="..tostring(anchor_cleared).." o="..tostring(stayed_on_o)
+end""")()
+check("T71 PathEditor Up/Down picks nearest key by x-center with sticky anchor (#691)", t71)
+
+# T72 UI.Pad.Poll press latch catches mid-frame taps; editors enable L/R repeat and
+# accelerating AddressEditor U/D repeat without altering other screens (#691).
+t72 = E("""function()
+  local saved_consts = {}
+  local pad_bits = {
+    PAD_SELECT = 0x0001, PAD_L3 = 0x0002, PAD_R3 = 0x0004, PAD_START = 0x0008,
+    PAD_UP = 0x0010, PAD_RIGHT = 0x0020, PAD_DOWN = 0x0040, PAD_LEFT = 0x0080,
+    PAD_L2 = 0x0100, PAD_R2 = 0x0200, PAD_L1 = 0x0400, PAD_R1 = 0x0800,
+    PAD_TRIANGLE = 0x1000, PAD_CIRCLE = 0x2000, PAD_CROSS = 0x4000, PAD_SQUARE = 0x8000,
+    PAD_ANALOG = 5, PAD_DUALSHOCK = 7,
+  }
+  for k, v in pairs(pad_bits) do saved_consts[k] = rawget(_G, k); _G[k] = v end
+  local saved_get, saved_mode = Pads.get, Pads.getMode
+  local saved_y = UI.SCR.Y
+  local saved_pad = {
+    OLDPAD = UI.Pad.OLDPAD, GPAD = UI.Pad.GPAD, PolledPad = UI.Pad.PolledPad,
+    LatchedPress = UI.Pad.LatchedPress, PolledSinceListen = UI.Pad.PolledSinceListen,
+  }
+
+  local live_bits = 0
+  Pads.get = function() return live_bits end
+  Pads.getMode = function() return 4 end
+  UI.SCR.Y = 448 -- 60 Hz
+  UI.PathEditor.Close(); UI.AddressEditor.Close()
+
+  local function reset_pad()
+    live_bits = 0
+    UI.Pad.OLDPAD, UI.Pad.GPAD, UI.Pad.PolledPad = 0, 0, 0
+    UI.Pad.LatchedPress, UI.Pad.PolledSinceListen = 0, false
+    UI.Pad.NavHeld = {}
+    UI.Pad.NavNeutral = { UP = true, DOWN = true, LEFT = true, RIGHT = true }
+    UI.Pad.NavHoldFrames = {}
+    UI.Pad.Listen()
+  end
+
+  -- 1. Mid-frame tap-and-release caught by Poll (direction + action) and never sticks.
+  reset_pad()
+  live_bits = PAD_RIGHT | PAD_SQUARE; UI.Pad.Poll()
+  live_bits = 0; UI.Pad.Poll()
+  UI.Pad.Listen()
+  local caught_tap = UI.Pad.Events.NAV_RIGHT and UI.Pad.Events.SQUARE and (UI.Pad.NavHeld.RIGHT == false)
+  UI.Pad.Listen()
+  local no_ghost = (not UI.Pad.Events.NAV_RIGHT) and (not UI.Pad.Events.SQUARE)
+
+  -- 2. Release-and-repress while held caught by Poll.
+  reset_pad()
+  live_bits = PAD_RIGHT; UI.Pad.Listen() -- frame 1 initial press
+  live_bits = 0; UI.Pad.Poll()           -- released mid-frame
+  live_bits = PAD_RIGHT; UI.Pad.Listen() -- re-pressed before frame 2 Listen
+  local caught_repress = UI.Pad.Events.NAV_RIGHT and UI.Pad.NavHoldFrames.RIGHT == 0
+
+  -- 3. Outside editors: LEFT/RIGHT do not repeat; UP repeats at frame 36 then 48.
+  reset_pad()
+  live_bits = PAD_RIGHT; UI.Pad.Listen()
+  local outside_lr_repeats = 0
+  for _ = 1, 60 do UI.Pad.Listen(); if UI.Pad.Events.NAV_RIGHT then outside_lr_repeats = outside_lr_repeats + 1 end end
+  reset_pad()
+  live_bits = PAD_UP; UI.Pad.Listen()
+  local outside_up_frames = {}
+  for f = 1, 50 do UI.Pad.Listen(); if UI.Pad.Events.NAV_UP then outside_up_frames[#outside_up_frames + 1] = f end end
+  local outside_ok = outside_lr_repeats == 0 and #outside_up_frames == 2 and outside_up_frames[1] == 36 and outside_up_frames[2] == 48
+
+  -- 4. Inside PathEditor: RIGHT repeats at frame 18, 24, 30.
+  reset_pad()
+  UI.PathEditor.Open("Test", "", function() end)
+  live_bits = PAD_RIGHT; UI.Pad.Listen()
+  local kbd_right_frames = {}
+  for f = 1, 30 do UI.Pad.Listen(); if UI.Pad.Events.NAV_RIGHT then kbd_right_frames[#kbd_right_frames + 1] = f end end
+  local kbd_ok = #kbd_right_frames == 3 and kbd_right_frames[1] == 18 and kbd_right_frames[2] == 24 and kbd_right_frames[3] == 30
+  UI.PathEditor.Close()
+
+  -- 5. Inside AddressEditor (non-mask): UP accelerates at frame 60, 62, 64; mask stays at 6-frame cadence.
+  reset_pad()
+  UI.AddressEditor.Open("Edit PS2 IP", "192.168.1.10", function() end, { is_mask = false })
+  live_bits = PAD_UP; UI.Pad.Listen()
+  local addr_up_frames = {}
+  for f = 1, 64 do UI.Pad.Listen(); if UI.Pad.Events.NAV_UP then addr_up_frames[#addr_up_frames + 1] = f end end
+  local n = #addr_up_frames
+  local accel_ok = n >= 4 and addr_up_frames[1] == 18 and addr_up_frames[n - 2] == 60
+               and addr_up_frames[n - 1] == 62 and addr_up_frames[n] == 64
+  UI.AddressEditor.Close()
+
+  reset_pad()
+  UI.AddressEditor.Open("Edit Netmask", "255.255.255.0", function() end, { is_mask = true })
+  live_bits = PAD_UP; UI.Pad.Listen()
+  local mask_up_62 = false
+  for f = 1, 64 do UI.Pad.Listen(); if f == 62 and UI.Pad.Events.NAV_UP then mask_up_62 = true end end
+  local mask_no_accel = not mask_up_62
+  UI.AddressEditor.Close()
+
+  -- Restore globals
+  Pads.get, Pads.getMode = saved_get, saved_mode
+  UI.SCR.Y = saved_y
+  UI.Pad.OLDPAD, UI.Pad.GPAD, UI.Pad.PolledPad = saved_pad.OLDPAD, saved_pad.GPAD, saved_pad.PolledPad
+  UI.Pad.LatchedPress, UI.Pad.PolledSinceListen = saved_pad.LatchedPress, saved_pad.PolledSinceListen
+  UI.Pad.NavHeld = {}; UI.Pad.NavNeutral = { UP = true, DOWN = true, LEFT = true, RIGHT = true }; UI.Pad.NavHoldFrames = {}
+  for k, v in pairs(saved_consts) do _G[k] = v end
+
+  return caught_tap and no_ghost and caught_repress and outside_ok and kbd_ok and accel_ok and mask_no_accel,
+         "tap="..tostring(caught_tap).." noghost="..tostring(no_ghost).." repress="..tostring(caught_repress)
+         .." out="..tostring(outside_ok).." kbd="..tostring(kbd_ok).." accel="..tostring(accel_ok)
+         .." maskno="..tostring(mask_no_accel)
+end""")()
+check("T72 UI.Pad.Poll latches mid-frame taps; editors enable L/R and accelerating repeat (#691)", t72)
+
+# T73 Settings fast-path: while an editor is active, UI.ProfileQuery.Play skips building
+# and drawing the Settings rows underneath (#691).
+t73 = E("""function()
+  local saved_listen = UI.Pad.Listen
+  local saved_print = Font.ftPrint
+  local saved_exists = doesFileExist
+  UI.Pad.Listen = function() end
+  for k in pairs(UI.Pad.Events) do UI.Pad.Events[k] = false end
+
+  local saw_settings_title = false
+  local probed = 0
+  Font.ftPrint = function(f, x, y, a, w, h, txt, c)
+    if tostring(txt) == "Settings" then saw_settings_title = true end
+    return saved_print(f, x, y, a, w, h, txt, c)
+  end
+  doesFileExist = function(p) probed = probed + 1; return saved_exists(p) end
+
+  UI.AddressEditor.Open("Edit PS2 IP", "192.168.1.10", function() end, { show_ipconfig_hint = true })
+  UI.ProfileQuery.Play()
+  local addr_skipped = (not saw_settings_title) and probed == 0
+  UI.AddressEditor.Close()
+
+  saw_settings_title, probed = false, 0
+  UI.PathEditor.Open("Edit Share", "PS2", function() end)
+  UI.ProfileQuery.Play()
+  local kbd_skipped = (not saw_settings_title) and probed == 0
+  UI.PathEditor.Close()
+
+  UI.Pad.Listen = saved_listen
+  Font.ftPrint = saved_print
+  doesFileExist = saved_exists
+  return addr_skipped and kbd_skipped,
+         "addr_skipped="..tostring(addr_skipped).." kbd_skipped="..tostring(kbd_skipped)
+end""")()
+check("T73 UI.ProfileQuery.Play skips Settings page work while an editor is open (#691)", t73)
+
+# T74 SYS-CONF/IPCONFIG.DAT fallback across SMB connect, updater/clock, POPStarter launch gate,
+# and cached Settings row display (#691).
+t74 = E("""function()
+  local saved_smb = PLDR.SmbCopy(PLDR.SMB)
+  local saved_files = FAKEFS.files
+  local saved_netup, saved_conn = System.smbNetUp, System.connectSMB
+  local saved_exists = doesFileExist
+  FAKEFS.files = { ["mc0:/SYS-CONF/IPCONFIG.DAT"] = "192.168.1.50 255.255.255.0 192.168.1.1\\n" }
+  PLDR.SMB = PLDR.SmbDefaults()
+  PLDR.SMB.SERVER = "192.168.1.100"
+  PLDR.SMB.SHARE = "PS2"
+
+  -- InitSMBPopsRoot passes shared IP/mask/gw to smbNetUp and connectSMB without mutating PLDR.SMB.
+  local got_up, got_conn = nil, nil
+  System.smbNetUp = function(cfg) got_up = cfg; return true end
+  System.connectSMB = function(cfg) got_conn = cfg; return true, "smb0:" end
+  local root = PLDR.InitSMBPopsRoot(function() end)
+  local smb_ok = root == "smb0:/POPS/"
+    and got_up ~= nil and got_up.PS2_IP == "192.168.1.50" and got_up.NETMASK == "255.255.255.0" and got_up.GATEWAY == "192.168.1.1"
+    and got_conn ~= nil and got_conn.PS2_IP == "192.168.1.50"
+    and PLDR.SMB.PS2_IP == ""
+
+  -- Updater/clock uses shared static config (and sets DNS = gateway); falls back to DHCP when absent.
+  local ucfg = PLDR._U.cfg()
+  local upd_shared = ucfg.DHCP == false and ucfg.PS2_IP == "192.168.1.50" and ucfg.DNS == "192.168.1.1"
+
+  -- Launch gate sees inherited PS2_IP/NETMASK/GATEWAY as satisfied.
+  local missing = PLDR.MissingPopstarterNetFields()
+  local gate_ok = #missing == 0
+
+  -- Settings row display shows '<ip> (IPCONFIG.DAT)' and caches the card probe (0 extra probes).
+  UI.SyncSettingsDraftFromRuntime()
+  local probes = 0
+  doesFileExist = function(p) probes = probes + 1; return saved_exists(p) end
+  local function field_of(key)
+    for i = 1, #PLDR.SMB_FIELDS do if PLDR.SMB_FIELDS[i].key == key then return PLDR.SMB_FIELDS[i] end end
+  end
+  local d1 = UI.SmbFieldDisplay(field_of("PS2_IP"))
+  local p1 = probes
+  local d2 = UI.SmbFieldDisplay(field_of("NETMASK"))
+  local d3 = UI.SmbFieldDisplay(field_of("GATEWAY"))
+  local disp_cached = d1 == "192.168.1.50 (IPCONFIG.DAT)" and d2 == "255.255.255.0 (IPCONFIG.DAT)"
+    and d3 == "192.168.1.1 (IPCONFIG.DAT)" and p1 > 0 and probes == p1
+
+  -- DHCP ON ignores SYS-CONF/IPCONFIG.DAT in display and updater.
+  UI.SmbDraft.DHCP = true
+  local dhcp_disp = UI.SmbFieldDisplay(field_of("PS2_IP")) == "(not set)"
+
+  -- Without SYS-CONF file, blank stays blank in display and updater falls back to DHCP.
+  FAKEFS.files = {}
+  UI.SyncSettingsDraftFromRuntime()
+  local no_file_disp = UI.SmbFieldDisplay(field_of("PS2_IP")) == "(not set)"
+  local ucfg_empty = PLDR._U.cfg()
+  local upd_dhcp = ucfg_empty.DHCP == true and PLDR.SMB.PS2_IP == ""
+
+  doesFileExist = saved_exists
+  System.smbNetUp, System.connectSMB = saved_netup, saved_conn
+  PLDR.SMB = saved_smb; FAKEFS.files = saved_files
+  UI.SyncSettingsDraftFromRuntime()
+  return smb_ok and upd_shared and gate_ok and disp_cached and dhcp_disp and no_file_disp and upd_dhcp,
+         "smb="..tostring(smb_ok).." upd="..tostring(upd_shared).." gate="..tostring(gate_ok)
+         .." disp="..tostring(disp_cached).." dhcp="..tostring(dhcp_disp)
+         .." nof="..tostring(no_file_disp).." updd="..tostring(upd_dhcp)
+end""")()
+check("T74 SYS-CONF/IPCONFIG.DAT fallback works for SMB, updater, launch gate, and cached Settings display (#691)", t74)
+
+# T75 Derived POPSTARTER/IPCONFIG.DAT marker keeps inherited addresses dynamic across
+# reloads while preserving hand-edited POPSTARTER/IPCONFIG.DAT files (#691 / #560).
+t75 = E("""function()
+  local saved_smb = PLDR.SmbCopy(PLDR.SMB)
+  local saved_files = FAKEFS.files
+  local saved_emb = {}
+  for _, n in ipairs(PLDR.SMB_IRX_FILES) do saved_emb[n] = EMBEDDED[n]; EMBEDDED[n] = "irx" end
+  FAKEFS.files = {
+    ["mc0:/POPSTARTER/smbman.irx"] = "irx",
+    ["mc0:/SYS-CONF/IPCONFIG.DAT"] = "192.168.1.50 255.255.255.0 192.168.1.1\\n",
+  }
+  PLDR.SMB = PLDR.SmbDefaults()
+  PLDR.SMB.SERVER = "192.168.1.100"
+  PLDR.SMB.SHARE = "PS2"
+
+  -- 1. SyncSmbDat writes POPSTARTER/IPCONFIG.DAT + ipconfig_inherited.txt marker.
+  assert(PLDR.SyncSmbDat())
+  local wrote_both = FAKEFS.files["mc0:/POPSTARTER/IPCONFIG.DAT"] == "192.168.1.50 255.255.255.0 192.168.1.1"
+    and FAKEFS.files["mc0:/POPSTARTER/ipconfig_inherited.txt"] == "192.168.1.50 255.255.255.0 192.168.1.1\\nPS2_IP,NETMASK,GATEWAY"
+
+  -- 2. LoadPopstarterDat skips inherited fields so they are not pinned; updating SYS-CONF propagates.
+  local dat1 = PLDR.LoadPopstarterDat()
+  local unpinned = dat1 ~= nil and dat1.PS2_IP == nil and dat1.NETMASK == nil and dat1.GATEWAY == nil and dat1.SERVER == "192.168.1.100"
+  FAKEFS.files["mc0:/SYS-CONF/IPCONFIG.DAT"] = "192.168.1.99 255.255.255.0 192.168.1.1\\n"
+  assert(PLDR.SyncSmbDat())
+  local propagated = FAKEFS.files["mc0:/POPSTARTER/IPCONFIG.DAT"] == "192.168.1.99 255.255.255.0 192.168.1.1"
+
+  -- 3. Partial inheritance (explicit PS2_IP, inherited NETMASK/GATEWAY) preserves explicit key only.
+  PLDR.SMB.PS2_IP = "192.168.1.60"
+  assert(PLDR.SyncSmbDat())
+  local dat_part = PLDR.LoadPopstarterDat()
+  local partial_ok = dat_part.PS2_IP == "192.168.1.60" and dat_part.NETMASK == nil and dat_part.GATEWAY == nil
+
+  -- 4. Hand-editing POPSTARTER/IPCONFIG.DAT breaks marker match so the hand-edited file wins (#560),
+  -- and syncing explicit values removes the stale marker.
+  FAKEFS.files["mc0:/POPSTARTER/IPCONFIG.DAT"] = "192.168.1.77 255.255.255.0 192.168.1.1"
+  local dat_hand = PLDR.LoadPopstarterDat()
+  local hand_wins = dat_hand.PS2_IP == "192.168.1.77" and dat_hand.NETMASK == "255.255.255.0" and dat_hand.GATEWAY == "192.168.1.1"
+  PLDR.SMB.PS2_IP, PLDR.SMB.NETMASK, PLDR.SMB.GATEWAY = dat_hand.PS2_IP, dat_hand.NETMASK, dat_hand.GATEWAY
+  assert(PLDR.SyncSmbDat())
+  local marker_removed = FAKEFS.files["mc0:/POPSTARTER/ipconfig_inherited.txt"] == nil
+
+  -- 5. ApplySmbModules writes marker when inheriting; RemoveSmbModules deletes it on both cards.
+  PLDR.SMB.PS2_IP, PLDR.SMB.NETMASK, PLDR.SMB.GATEWAY = "", "", ""
+  FAKEFS.files["mc1:/POPSTARTER/ipconfig_inherited.txt"] = "stale"
+  local applied = PLDR.ApplySmbModules() == true
+  local apply_marker = FAKEFS.files["mc0:/POPSTARTER/ipconfig_inherited.txt"] ~= nil
+  assert(PLDR.RemoveSmbModules())
+  local cleaned_both = FAKEFS.files["mc0:/POPSTARTER/ipconfig_inherited.txt"] == nil
+    and FAKEFS.files["mc1:/POPSTARTER/ipconfig_inherited.txt"] == nil
+
+  for _, n in ipairs(PLDR.SMB_IRX_FILES) do EMBEDDED[n] = saved_emb[n] end
+  PLDR.SMB = saved_smb; FAKEFS.files = saved_files
+  return wrote_both and unpinned and propagated and partial_ok and hand_wins
+     and marker_removed and applied and apply_marker and cleaned_both,
+     "wrote="..tostring(wrote_both).." unpin="..tostring(unpinned).." prop="..tostring(propagated)
+     .." part="..tostring(partial_ok).." hand="..tostring(hand_wins).." rm="..tostring(marker_removed)
+     .." app="..tostring(applied).." appm="..tostring(apply_marker).." cln="..tostring(cleaned_both)
+end""")()
+check("T75 derived POPSTARTER/IPCONFIG.DAT marker stays dynamic, yields to hand edits, and cleans up (#691)", t75)
+
 print()
 fails = [r for r in results if not r[1]]
 print(f"=== {len(results) - len(fails)}/{len(results)} PASS ===")
